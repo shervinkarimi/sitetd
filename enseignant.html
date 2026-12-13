@@ -22,6 +22,7 @@
     <p style="margin:0">Connecté : <b id="qui"></b></p>
     <div id="liens" style="display:flex;flex-direction:column;gap:10px"></div>
     <p class="note" style="margin:0">Le tableau affiche les résultats du jour. L'export contient les noms : ne le partage pas.</p>
+    <p class="msg" id="demo-export" hidden>Démonstration : l'export CSV fonctionne une fois connecté pour de vrai.</p>
     <button class="btn ghost" id="sortir">Se déconnecter</button>
   </section>
 </main>
@@ -34,11 +35,12 @@ const $ = id => document.getElementById(id);
 function demo() {
   $('login').hidden = false;
   $('login').addEventListener('submit', e => {
-    e.preventDefault(); $('info').hidden = false;
-    $('info').innerHTML = 'Mode démonstration : la clé Supabase n\'est pas encore renseignée. <a href="tableau.html">Voir le tableau de démonstration</a>';
+    e.preventDefault();
+    connecte({ email: ($('email').value.trim() || 'enseignant@exemple.fr') + ' (démonstration)' });
   });
 }
 async function exporter(matiere) {
+  if (!window.SB) { $('demo-export').hidden = false; return; }
   const { data, error } = await SB.from('resultats').select('*').eq('matiere', matiere).order('created_at');
   if (error) { alert('Export impossible : ' + error.message); return; }
   const cols = ['created_at', 'session', 'pseudo', 'nom', 'prenom', 'type', 'question', 'reponse', 'bonne', 'correct', 'temps', 'score', 'total'];
@@ -59,7 +61,7 @@ function connecte(user) {
     d.append(t, a, b); return d;
   }));
 }
-if (!window.SB) demo();
+if (!window.SB) { demo(); $('sortir').addEventListener('click', () => location.reload()); }
 else {
   SB.auth.getSession().then(({ data }) => { if (data.session) connecte(data.session.user); else $('login').hidden = false; });
   $('login').addEventListener('submit', async e => {
