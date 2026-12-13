@@ -1,0 +1,24 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a49d);--line:light-dark(#ecd5cc,#3a2e29);--card:light-dark(#ffffff,#261d19);--t:light-dark(#0086a3,#1a9aa8);--c:light-dark(#b8124a,#e0457a);--ok:light-dark(#1b7a3a,#5cc47e);--ko:light-dark(#8a5a00,#f0b44c);--soft:light-dark(#fde6de,#33261f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif}
+a{color:var(--t)}
+header.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:18px 24px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+main{max-width:1120px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:800;margin:4px 0 10px}
+h2{font-size:24px;line-height:1.15;font-weight:800;margin:0}
+.kicker,.note{font-size:13px;color:var(--mut)}.kicker{font-weight:600;margin:0}
+.lead{color:var(--mut);max-width:62ch;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card.on{border:2px solid var(--t)}
+.card .btn{margin-top:auto}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px;border:1px solid var(--t);color:var(--t)}
+.card.soon{background:transparent;border:2px dashed var(--line);color:var(--mut)}
+form.box{display:flex;flex-direction:column;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+label.f input{font:inherit;font-weight:400;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.msg{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}

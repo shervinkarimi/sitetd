@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace enseignant</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="./">&larr; Retour aux matières</a></header>
+<main style="max-width:460px">
+  <p class="kicker">Réservé aux enseignants</p>
+  <h1>Espace enseignant</h1>
+  <form class="box" id="login">
+    <label class="f">Adresse e-mail<input type="email" id="email" autocomplete="username" required></label>
+    <label class="f">Mot de passe<input type="password" id="mdp" autocomplete="current-password" required></label>
+    <button class="btn" type="submit">Se connecter</button>
+    <p class="msg" id="info" hidden></p>
+  </form>
+  <p class="note" style="margin-top:16px">Une fois connecté : ouvrir le tableau projeté, consulter et exporter les résultats nominatifs.</p>
+</main>
+<script src="config.js"></script>
+<script>
+const cfg = window.SITE_CONFIG || {};
+document.getElementById('login').addEventListener('submit', e => {
+  e.preventDefault();
+  const info = document.getElementById('info'); info.hidden = false;
+  if (!cfg.SUPABASE_URL) {
+    info.innerHTML = 'Mode démonstration : la connexion sera active une fois Supabase branché. <a href="tableau.html">Voir le tableau de démonstration</a>';
+    return;
+  }
+  info.textContent = 'Connexion Supabase à brancher.';
+});
+</script>
+</body>
+</html>

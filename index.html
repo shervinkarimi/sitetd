@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices interactifs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./">Exercices interactifs</a>
+  <a class="btn ghost" href="enseignant.html">Espace enseignant</a>
+</header>
+<main>
+  <p class="kicker">Application développée par S. Karimi</p>
+  <h1>Choisis ta matière</h1>
+  <p class="lead">Chaque série se fait à ton rythme. Tu entres ton pseudo au début, ton score est envoyé à ton enseignant à la fin.</p>
+  <div class="grid" id="matieres"></div>
+</main>
+<script src="matieres.js"></script>
+<script>
+const box = document.getElementById('matieres');
+for (const m of window.MATIERES) {
+  const a = document.createElement('article'); a.className = 'card on';
+  const h = document.createElement('h2'); h.textContent = m.titre;
+  const p = document.createElement('p'); p.className = 'note'; p.style.margin = 0; p.textContent = m.notions;
+  const n = document.createElement('p'); n.style.cssText = 'margin:0;font-size:14px;font-weight:600'; n.textContent = m.exercices + ' exercices';
+  const b = document.createElement('a'); b.className = 'btn'; b.href = m.page; b.textContent = 'Commencer';
+  a.append(h, p, n, b); box.append(a);
+}
+const s = document.createElement('article'); s.className = 'card soon';
+s.innerHTML = '<h2 style="font-size:20px">Bientôt</h2><p style="margin:0;font-size:14px">D\'autres matières arrivent.</p>';
+box.append(s);
+</script>
+</body>
+</html>

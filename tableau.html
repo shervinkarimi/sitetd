@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord projeté</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+main{max-width:1200px;display:flex;flex-direction:column;gap:24px;padding-top:24px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--mut)}
+.kpi b{display:block;font-size:52px;line-height:1.05;color:var(--ink)}
+.cols{display:flex;flex-wrap:wrap;gap:24px}
+.panel{flex:1 1 400px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{margin-bottom:16px}
+.top{display:flex;align-items:center;gap:16px;padding:12px 14px;border-radius:12px;background:var(--bg);margin-bottom:12px}
+.rang{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:#fff;font-size:22px;font-weight:800}
+.top .who{flex:1;display:flex;flex-direction:column}.top .who b{font-size:26px;line-height:1.1}
+.top .sc{font-size:28px;font-weight:800}
+.ligne{display:grid;grid-template-columns:44px minmax(0,1fr) 56px;align-items:center;gap:10px;margin-bottom:10px}
+.track{height:20px;background:var(--soft);border-radius:4px}.fill{height:20px;border-radius:4px;background:var(--t)}
+.warn{padding:10px 14px;border-radius:10px;border:2px solid var(--ko);font-weight:600;margin:0}
+.live{color:var(--c);font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<header class="bar" style="max-width:1200px">
+  <div><div class="live">● Démonstration · données fictives</div><div style="font-weight:800;font-size:24px">Doubles différences (DiD) : série d'exercices</div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+    <button class="btn ghost" id="noms" aria-pressed="false">Afficher les noms (enseignant)</button>
+    <a class="btn ghost" href="./">Quitter</a>
+  </div>
+</header>
+<main>
+  <p class="warn" id="alerte" hidden>Vue enseignant : les noms sont affichés. Ne pas projeter cet écran.</p>
+  <div class="kpis">
+    <div class="kpi">Étudiants connectés<b id="k1"></b></div>
+    <div class="kpi">Série terminée<b id="k2"></b></div>
+    <div class="kpi">Bonnes réponses<b id="k3"></b></div>
+    <div class="kpi">Exercice le plus difficile<b id="k4"></b></div>
+  </div>
+  <div class="cols">
+    <section class="panel"><h2>Top 3</h2><div id="top"></div></section>
+    <section class="panel"><h2>Réussite par exercice</h2><div id="bars"></div></section>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+/* Données fictives : remplacées par les résultats Supabase en direct une fois la base branchée. */
+const DEMO = {
+  connectes: 24, termines: 11, taux: 68,
+  top: [
+    { pseudo: 'LunaStat', nom: 'Léa Martin', score: 19, sur: 20, minutes: 22 },
+    { pseudo: 'Ecomax', nom: 'Hugo Bernard', score: 18, sur: 20, minutes: 25 },
+    { pseudo: 'Tendance_P', nom: 'Inès Petit', score: 18, sur: 20, minutes: 31 }
+  ],
+  reussite: [88, 74, 81, 69, 42, 63, 71, 58]
+};
+let noms = false;
+const $ = id => document.getElementById(id);
+function rendu(d) {
+  $('k1').textContent = d.connectes;
+  $('k2').innerHTML = d.termines + ' <span style="font-size:24px;color:var(--mut)">/ ' + d.connectes + '</span>';
+  $('k3').textContent = d.taux + ' %';
+  const pire = d.reussite.indexOf(Math.min(...d.reussite));
+  $('k4').textContent = 'n° ' + (pire + 1);
+  const couleurs = ['var(--t)', 'var(--ink)', 'var(--c)'];
+  $('top').replaceChildren(...d.top.map((p, i) => {
+    const row = document.createElement('div'); row.className = 'top';
+    const r = document.createElement('span'); r.className = 'rang'; r.style.background = couleurs[i]; r.textContent = i + 1;
+    if (i === 1) r.style.color = 'var(--bg)';
+    const w = document.createElement('div'); w.className = 'who';
+    const b = document.createElement('b'); b.textContent = p.pseudo;
+    const s = document.createElement('span'); s.className = 'note'; s.textContent = (noms ? p.nom + ' · ' : '') + 'en ' + p.minutes + ' min';
+    w.append(b, s);
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = p.score + ' / ' + p.sur;
+    row.append(r, w, sc); return row;
+  }));
+  $('bars').replaceChildren(...d.reussite.map((v, i) => {
+    const row = document.createElement('div'); row.className = 'ligne';
+    const n = document.createElement('span'); n.className = 'note'; n.style.fontWeight = 600; n.textContent = 'n° ' + (i + 1);
+    const t = document.createElement('div'); t.className = 'track';
+    const f = document.createElement('div'); f.className = 'fill'; f.style.width = v + '%'; if (i === pire) f.style.background = 'var(--c)';
+    t.append(f);
+    const p = document.createElement('b'); p.style.textAlign = 'right'; p.textContent = v + ' %';
+    row.append(n, t, p); return row;
+  }));
+}
+$('noms').addEventListener('click', () => {
+  noms = !noms;
+  $('noms').setAttribute('aria-pressed', noms);
+  $('noms').textContent = noms ? 'Masquer les noms' : 'Afficher les noms (enseignant)';
+  $('alerte').hidden = !noms;
+  rendu(DEMO);
+});
+rendu(DEMO);
+</script>
+</body>
+</html>

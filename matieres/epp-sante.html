@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices interactifs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a49d);--line:light-dark(#ecd5cc,#3a2e29);--card:light-dark(#ffffff,#261d19);--t:light-dark(#0086a3,#1a9aa8);--c:light-dark(#b8124a,#e0457a);--ok:light-dark(#1b7a3a,#5cc47e);--ko:light-dark(#8a5a00,#f0b44c);--soft:light-dark(#fde6de,#33261f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+main{max-width:920px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;margin:4px 0 10px}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.1;font-weight:800;margin:0 0 6px}
+h3{font-size:16px;margin:12px 0 6px}
+p{margin:0 0 10px;max-width:72ch}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.who label{display:grid;font-size:13px;color:var(--mut)}
+input[type=text],input[type=number],textarea{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-height:44px}
+textarea{width:100%;font-family:ui-monospace,monospace;font-size:13px;margin:8px 0}
+.status,.note{font-size:13px;color:var(--mut)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 0 10px;margin:8px 0 6px;scroll-snap-type:x proximity}
+nav button{flex:none;width:44px;padding:0;border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--line);scroll-snap-align:start}
+nav button.cur{border-color:var(--ink)}
+nav button.done{background:var(--t);border-color:var(--t);color:#fff}
+nav button.tried{border-color:var(--ko)}
+.ex{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ex.on{display:block}
+.kicker{font-size:13px;color:var(--mut);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;margin-top:8px}
+/* tout est empilé : graphique, puis commandes, puis questions */
+.grid{grid-template-columns:minmax(0,1fr)}
+.ex p{max-width:none}
+.credit{margin-bottom:2px}
+.ex svg,.minis{max-width:560px;margin-inline:auto}
+.ctls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 16px}
+@media(max-width:600px){.ctls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid+.qcol{margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+svg{display:block;width:100%;overflow:visible;font-family:inherit}
+.h260{height:340px}.h200{height:260px}.h140{height:170px}.h110{height:130px}.h300{height:380px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--t);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer;min-height:44px;font-size:15px}
+.opt input{width:20px;height:20px;flex:none}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);display:none;font-size:15px}
+.fb.on{display:block}
+.ok{color:var(--ok);font-weight:800}.ko{color:var(--ko);font-weight:800}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--t)}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--t)}
+.ctl label{display:flex;justify-content:space-between;font-weight:600;font-size:15px}
+.kpis{display:flex;flex-wrap:wrap;gap:18px;margin:6px 0}
+.kpi{font-size:13px;color:var(--mut)}.kpi b{display:block;font-size:24px;color:var(--ink);line-height:1.1}
+.chip{min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600}
+.chip.T{border-color:var(--t)}.chip.C{border-color:var(--c)}
+.chip.sel{background:var(--t);border-color:var(--t);color:#fff}
+.chip.used{opacity:.25}
+.slot{min-width:84px;min-height:48px;padding:4px 8px;border:2px dashed var(--mut);border-radius:10px;background:transparent;color:var(--ink);font-size:14px}
+.slot.full{border-style:solid;border-color:var(--ink)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:19px;font-weight:600;margin:10px 0}
+.seq{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.seq .slot{width:100%}
+table{border-collapse:collapse;font-size:14px;width:100%}th,td{text-align:center;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mut)}
+.scroll{overflow-x:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pc{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}
+.pc .cell{display:flex;justify-content:space-between;padding:2px 0}
+.pc .q{color:var(--mut)}
+.pc .god{color:var(--mut);font-style:italic}
+.sort{display:grid;gap:8px}
+.sort .it{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}.seg button{padding:6px 10px;font-size:14px}
+.seg button.on{background:var(--t);border-color:var(--t);color:#fff}
+.seg button:not(.on){background:transparent;color:var(--ink)}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mini{border:2px solid var(--line);border-radius:10px;padding:6px;background:transparent;color:var(--ink);text-align:left;min-height:0}
+.mini.pick{border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.hist{font-size:13px;color:var(--mut);margin-top:6px}
+.qblock+.qblock{margin-top:18px;padding-top:6px;border-top:1px solid var(--line)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.log td{text-align:left;white-space:nowrap;font-size:13px}
+.err{border:2px solid var(--ko);border-radius:10px;padding:10px 12px;font-size:14px}
+.err li{margin:2px 0}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none}
+#gate{max-width:520px;margin:40px auto 0}
+#gate form{display:flex;flex-direction:column;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+#gate label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+#gate .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#gate .msgp{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+body.locked #app{display:none}
+body:not(.locked) #gate{display:none}
+.moi a{color:var(--t)}
+.moi{font-size:14px;color:var(--mut)}.moi b{color:var(--ink)}
+</style>
+</head>
+<body class="locked">
+<main>
+<a class="back" href="../">&larr; Toutes les matières</a>
+<section id="gate">
+  <p class="status">Avant de commencer</p>
+  <h1 id="gate-titre" style="font-size:32px">Qui es-tu ?</h1>
+  <form id="gate-form" novalidate>
+    <label>Pseudo<input type="text" id="g-pseudo" maxlength="20" autocomplete="nickname" required>
+      <span class="note" style="font-weight:400">C'est le seul nom affiché au tableau projeté en classe.</span></label>
+    <div class="pair">
+      <label>Nom<input type="text" id="g-nom" autocomplete="family-name" required></label>
+      <label>Prénom<input type="text" id="g-prenom" autocomplete="given-name" required></label>
+    </div>
+    <p class="msgp">Ton nom et ton prénom ne sont visibles que par ton enseignant. Ils ne sont jamais projetés.</p>
+    <p id="g-err" class="ko" hidden></p>
+    <button type="submit">Commencer la série</button>
+  </form>
+</section>
+<div id="app">
+<div class="top">
+  <div>
+    <p class="status credit">Application développée par S. Karimi</p>
+    <p class="status" id="soustitre"></p>
+    <h1 id="titre"></h1>
+  </div>
+  <div class="who">
+    <input type="hidden" id="pseudo"><input type="hidden" id="nom"><input type="hidden" id="prenom">
+    <p class="moi">Connecté·e en tant que <b id="moi"></b> · <a href="#" id="changer">changer</a></p>
+  </div>
+</div>
+<p class="note" id="mode"></p>
+<nav id="nav" aria-label="Exercices"></nav>
+<div id="stage"></div>
+<section style="margin-top:22px">
+  <div class="row"><button id="fin">Terminer et envoyer mon score</button><span id="score" class="status"></span></div>
+  <details>
+    <summary>Ce que reçoit le Google Sheet de l'enseignant</summary>
+    <div class="scroll"><table class="log"><thead><tr><th>Question</th><th>Réponse donnée</th><th>Bonne réponse</th><th>Correct</th><th>Temps (s)</th></tr></thead><tbody id="log"></tbody></table></div>
+    <p class="note">Mêmes colonnes que le quiz existant : le même script Apps Script fonctionne sans modification.</p>
+  </details>
+  <details id="prof" hidden>
+    <summary>Espace enseignant : charger d'autres exercices</summary>
+    <p class="note">Chargez le JSON produit dans votre projet de cours. L'aperçu remplace les exercices sur cette page seulement. Quand il vous convient, téléchargez l'application : c'est ce fichier-là que vous mettez en ligne.</p>
+    <div class="row"><label class="chip" style="display:inline-flex;align-items:center;cursor:pointer">Choisir un fichier JSON<input type="file" id="f-json" accept=".json,application/json" hidden></label><button class="ghost" id="dl-json">Télécharger le JSON actuel</button><button id="dl-html">Télécharger l'application avec ces exercices</button></div>
+    <textarea id="paste" rows="6" placeholder="… ou collez ici le JSON (les balises ```json sont acceptées)"></textarea>
+    <button class="ghost" id="load-paste">Charger le texte collé</button>
+    <div id="prof-msg" class="note" style="margin-top:10px"></div>
+  </details>
+</section>
+<p class="note" style="margin-top:14px">Données fictives ou simulées, construites pour l'entraînement.</p>
+</div>
+</main>
+<script type="application/json" id="donnees">
+{
+  "titre": "Doubles différences (DiD) : série d'exercices",
+  "sous_titre": "Évaluation des politiques publiques en santé",
+  "exercices": [
+    {
+      "type": "simulation",
+      "simulation": "did_2x2",
+      "titre": "Infirmières en pratique avancée et hospitalisations évitables",
+      "notion": "Doubles différences 2×2, calcul",
+      "contexte": "<b>Données fictives.<\/b> En 2020, la Région Nord déploie des infirmières en pratique avancée (IPA) dans toutes ses maisons de santé pour suivre les patients diabétiques et insuffisants cardiaques. La Région Sud ne le fait pas. On mesure les hospitalisations évitables pour 10 000 habitants en 2019 (avant) et en 2023 (après).",
+      "parametres": {
+        "groupes": [
+          "Région Nord (avec IPA)",
+          "Région Sud (sans IPA)"
+        ],
+        "periodes": [
+          "2019",
+          "2023"
+        ],
+        "valeurs": [
+          [
+            84,
+            71
+          ],
+          [
+            78,
+            74
+          ]
+        ],
+        "unite": "hospitalisations évitables pour 10 000 hab.",
+        "contrefactuel": "Région Nord sans IPA",
+        "enonce": "Effet estimé du déploiement des IPA par doubles différences ?"
+      },
+      "questions": [
+        {
+          "type": "qcm",
+          "enonce": "Une collègue propose une méthode plus simple : comparer les deux régions en 2023 seulement (71 contre 74). Pourquoi cette comparaison est-elle trompeuse ?",
+          "etiquette": "écart après vs DiD",
+          "options": [
+            {
+              "texte": "Les deux régions n'avaient pas le même niveau en 2019 : l'écart de 2023 mélange l'effet des IPA et une différence de niveau qui existait déjà",
+              "correct": true,
+              "retour": "Exact. En 2019, le Nord avait déjà 6 hospitalisations de plus que le Sud. L'écart de 2023 (−3) contient cette différence initiale. La DiD la retire : −3 − 6 = −9."
+            },
+            {
+              "texte": "Il faudrait plutôt regarder l'évolution de la Région Nord seule, de 84 à 71",
+              "correct": false,
+              "retour": "L'évolution du Nord seul (−13) contient aussi la tendance commune aux deux régions (le Sud baisse de 4 sans IPA). C'est le principe de la seconde différence : retirer cette tendance."
+            },
+            {
+              "texte": "Elle n'est pas trompeuse : avec deux régions comparables, l'écart après la réforme suffit",
+              "correct": false,
+              "retour": "Les régions ne sont pas comparables en niveau (84 contre 78 en 2019). La DiD n'exige pas des niveaux égaux, mais il faut alors raisonner sur les évolutions, pas sur l'écart final."
+            },
+            {
+              "texte": "Parce qu'une seule année après la réforme ne permet pas de calculer un effet",
+              "correct": false,
+              "retour": "Une seule période après suffit dans un 2×2 : deux groupes, deux périodes, quatre moyennes. Le problème vient de la différence de niveau initiale, pas du nombre d'années."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "simulation",
+      "simulation": "did_formule",
+      "titre": "Recontact après une tentative de suicide : formule et régression",
+      "notion": "Doubles différences, formule et spécification MCO",
+      "contexte": "<b>Données fictives.<\/b> En 2022, une région met en place un dispositif de recontact téléphonique des patients après une tentative de suicide. On compare le taux de réhospitalisation à 6 mois (en %) avec une région voisine sans dispositif, en 2021 et en 2023. Placez les quatre points dans la formule des doubles différences, puis répondez aux questions sur la régression <b>Y = α0 + α1·Treat + α2·Post + δ·(Treat × Post) + ε<\/b>.",
+      "parametres": {
+        "points": [
+          {
+            "nom": "A",
+            "groupe": "T",
+            "periode": 0,
+            "valeur": 18
+          },
+          {
+            "nom": "B",
+            "groupe": "C",
+            "periode": 0,
+            "valeur": 15
+          },
+          {
+            "nom": "C",
+            "groupe": "T",
+            "periode": 1,
+            "valeur": 14
+          },
+          {
+            "nom": "D",
+            "groupe": "C",
+            "periode": 1,
+            "valeur": 14
+          }
+        ],
+        "periodes": [
+          "2021",
+          "2023"
+        ],
+        "unite": "%"
+      },
+      "questions": [
+        {
+          "type": "numerique",
+          "enonce": "Dans la régression, que vaut le coefficient α1 (associé à Treat) ?",
+          "unite": "points de %",
+          "reponse": 3,
+          "tolerance": 0.05,
+          "retour_correct": "α1 est l'écart entre traités et contrôles avant la réforme (Post = 0) : 18 − 15 = 3 points.",
+          "erreurs": [
+            {
+              "valeur": 18,
+              "retour": "18 est le niveau du groupe traité avant. Avec Treat = 1 et Post = 0, la régression donne α0 + α1 : il faut retirer α0, le niveau du groupe contrôle avant."
+            },
+            {
+              "valeur": -3,
+              "retour": "−3 est l'effet δ (ou alors un écart pris dans le mauvais sens). α1 mesure l'écart de niveau avant la réforme, entre traités et contrôles."
+            },
+            {
+              "valeur": -4,
+              "retour": "−4 est l'évolution du groupe traité entre 2021 et 2023. α1 compare les deux groupes à la même date, avant la réforme."
+            },
+            {
+              "valeur": -1,
+              "retour": "−1 est l'évolution du groupe contrôle, c'est-à-dire α2. α1 est associé à Treat, pas à Post."
+            }
+          ],
+          "retour_defaut": "Écrivez ce que prédit la régression pour chaque case du tableau (Treat = 0 ou 1, Post = 0 ou 1), puis isolez α1.",
+          "etiquette": "coefficient α1"
+        },
+        {
+          "type": "qcm",
+          "enonce": "Que représente la somme α0 + α1 + α2 (ici 15 + 3 − 1 = 17) ?",
+          "etiquette": "contrefactuel dans la régression",
+          "options": [
+            {
+              "texte": "Le taux qu'aurait eu la région traitée en 2023 sans le dispositif (le contrefactuel)",
+              "correct": true,
+              "retour": "Oui : c'est la prédiction pour Treat = 1 et Post = 1 sans le terme δ. Le niveau de départ du traité (α0 + α1) plus l'évolution du contrôle (α2), soit 17 %. L'écart avec le taux observé (14 %) est δ = −3."
+            },
+            {
+              "texte": "Le taux observé dans la région traitée en 2023",
+              "correct": false,
+              "retour": "Le taux observé (14 %) vaut α0 + α1 + α2 + δ. Il manque ici δ : la somme proposée décrit donc une situation sans traitement."
+            },
+            {
+              "texte": "Le taux observé dans la région contrôle en 2023",
+              "correct": false,
+              "retour": "Pour le contrôle, Treat = 0 : la prédiction est α0 + α2 = 14 %. α1 n'intervient que pour le groupe traité."
+            },
+            {
+              "texte": "L'effet moyen du dispositif sur les traités (ATT)",
+              "correct": false,
+              "retour": "L'effet est estimé par δ, le coefficient de l'interaction Treat × Post. α0 + α1 + α2 est un niveau de résultat, pas un effet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "questions",
+      "titre": "Renoncement aux soins : DiD, ATT et biais de tendances",
+      "notion": "Décomposition : DiD = ATT + biais de tendances non parallèles",
+      "contexte": "<b>Données fictives.<\/b> En 2022, une région rembourse à 100 % les consultations de médecine générale des 18-25 ans. Une autre région ne change rien. Le tableau donne la part des 18-25 ans déclarant avoir renoncé à des soins (en %).<br>Plus tard, une étude fictive « omnisciente » révèle que, <b>sans la réforme<\/b>, le renoncement dans la région traitée aurait quand même baissé de 2 points entre 2021 et 2023, en raison de l'ouverture de centres de santé.",
+      "tableau": {
+        "entetes": [
+          "",
+          "2021 (avant)",
+          "2023 (après)"
+        ],
+        "lignes": [
+          [
+            "Région traitée",
+            14,
+            9
+          ],
+          [
+            "Région contrôle",
+            12,
+            11
+          ]
+        ]
+      },
+      "questions": [
+        {
+          "type": "numerique",
+          "enonce": "Estimation par doubles différences de l'effet de la réforme ?",
+          "unite": "points de %",
+          "reponse": -4,
+          "tolerance": 0.05,
+          "retour_correct": "(9 − 14) − (11 − 12) = −5 − (−1) = −4 points.",
+          "erreurs": [
+            {
+              "valeur": -5,
+              "retour": "C'est l'évolution de la région traitée seule. Elle contient aussi la tendance commune : retirez l'évolution de la région contrôle."
+            },
+            {
+              "valeur": -2,
+              "retour": "C'est l'écart entre les deux régions en 2023. Il faut retirer l'écart qui existait déjà en 2021."
+            },
+            {
+              "valeur": -6,
+              "retour": "Vous avez additionné les deux évolutions. La DiD est la différence entre l'évolution du traité et celle du contrôle."
+            },
+            {
+              "valeur": 4,
+              "retour": "Erreur de signe : calculez (évolution du traité) − (évolution du contrôle), dans cet ordre."
+            }
+          ],
+          "retour_defaut": "Calculez l'évolution de chaque région entre 2021 et 2023, puis faites la différence entre les deux.",
+          "etiquette": "calcul DiD renoncement"
+        },
+        {
+          "type": "numerique",
+          "enonce": "Grâce à l'étude omnisciente, calculez le biais de tendances non parallèles : [évolution de Y⁰ du traité] − [évolution de Y⁰ du contrôle].",
+          "unite": "points de %",
+          "reponse": -1,
+          "tolerance": 0.05,
+          "retour_correct": "Sans réforme, le traité aurait évolué de −2 ; le contrôle, non traité, a évolué de −1. Biais = −2 − (−1) = −1 point.",
+          "erreurs": [
+            {
+              "valeur": 1,
+              "retour": "Erreur de signe : le biais est l'évolution contrefactuelle du traité moins celle du contrôle, dans cet ordre."
+            },
+            {
+              "valeur": -2,
+              "retour": "−2 est l'évolution contrefactuelle du traité seule. Le biais est l'écart entre cette évolution et celle du contrôle."
+            },
+            {
+              "valeur": -3,
+              "retour": "Vous avez additionné les deux évolutions. Le biais compare les tendances : c'est une différence."
+            }
+          ],
+          "retour_defaut": "L'évolution de Y⁰ du contrôle est observée (il n'est pas traité). Celle du traité est donnée par l'étude omnisciente.",
+          "etiquette": "biais tendances non parallèles"
+        },
+        {
+          "type": "numerique",
+          "enonce": "Quel est alors le véritable effet de la réforme sur la région traitée (ATT) ?",
+          "unite": "points de %",
+          "reponse": -3,
+          "tolerance": 0.05,
+          "retour_correct": "DiD = ATT + biais, donc ATT = −4 − (−1) = −3 points. Vérification : sans réforme, la région traitée serait à 14 − 2 = 12 % en 2023 ; ATT = 9 − 12 = −3.",
+          "erreurs": [
+            {
+              "valeur": -4,
+              "retour": "C'est la DiD. Elle n'est égale à l'ATT que si les tendances sont parallèles, ce qui n'est pas le cas ici."
+            },
+            {
+              "valeur": -5,
+              "retour": "Vous avez ajouté le biais à la DiD au lieu de le retirer (ou repris l'évolution du traité seul). Partez de DiD = ATT + biais."
+            },
+            {
+              "valeur": -2,
+              "retour": "Vous avez comparé 9 % au niveau du contrôle en 2023 (11 %). Le bon contrefactuel est le niveau qu'aurait eu la région traitée sans réforme."
+            }
+          ],
+          "retour_defaut": "Utilisez la décomposition du cours : DiD = ATT + biais de tendances non parallèles.",
+          "etiquette": "ATT corrigé du biais"
+        },
+        {
+          "type": "qcm",
+          "enonce": "Dans une vraie évaluation, pourquoi ne peut-on pas calculer ce biais ?",
+          "etiquette": "tendances parallèles non testables",
+          "options": [
+            {
+              "texte": "Parce qu'il dépend de l'évolution qu'aurait eue la région traitée sans réforme, qui n'est jamais observée",
+              "correct": true,
+              "retour": "Oui. L'évolution de Y⁰ du traité après la réforme est contrefactuelle. C'est pour cela que l'hypothèse de tendances parallèles n'est pas testable."
+            },
+            {
+              "texte": "On peut le calculer : il suffit de comparer les tendances des deux régions avant 2021",
+              "correct": false,
+              "retour": "Les tendances avant la réforme donnent un indice, pas une preuve. Ici, le biais vient d'un événement postérieur (les centres de santé) que les données passées ne peuvent pas révéler."
+            },
+            {
+              "texte": "Parce que la région contrôle a été partiellement traitée",
+              "correct": false,
+              "retour": "Rien n'indique de débordement vers la région contrôle. Le problème porte sur la trajectoire contrefactuelle du groupe traité."
+            },
+            {
+              "texte": "Parce qu'il faudrait connaître l'effet moyen dans toute la population (ATE)",
+              "correct": false,
+              "retour": "Le biais ne fait pas intervenir l'ATE. Il compare l'évolution sans traitement des deux groupes, dont l'une est inobservable."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "classement",
+      "titre": "Quel dispositif de doubles différences ?",
+      "notion": "Typologie 2×2, 2×T, G×T, D×2",
+      "contexte": "<b>Évaluations fictives.<\/b> Rangez chaque évaluation dans le type de doubles différences qui lui correspond.",
+      "categories": [
+        {
+          "id": "A",
+          "libelle": "2×2 : deux groupes, deux périodes"
+        },
+        {
+          "id": "B",
+          "libelle": "2×T : deux groupes, plusieurs périodes"
+        },
+        {
+          "id": "C",
+          "libelle": "G×T : adoption échelonnée"
+        },
+        {
+          "id": "D",
+          "libelle": "D×2 : intensité de traitement"
+        }
+      ],
+      "items": [
+        {
+          "texte": "Taux de vaccination HPV des collégiens dans une académie qui organise la vaccination au collège et dans une académie qui ne le fait pas, mesuré en 2022 et en 2024",
+          "categorie": "A"
+        },
+        {
+          "texte": "Délai d'attente pour un rendez-vous dentaire dans un département qui ouvre un centre de santé dentaire et dans un département voisin, l'année d'avant et l'année d'après",
+          "categorie": "A"
+        },
+        {
+          "texte": "Consommation mensuelle d'antibiotiques de 2012 à 2020 dans une région pilote d'un programme de bon usage lancé en 2016, comparée au reste du pays",
+          "categorie": "B"
+        },
+        {
+          "texte": "Coefficients mois par mois, de 2021 à 2024, de l'écart de passages aux urgences entre un département qui régule l'accès en 2023 et le reste de la France",
+          "categorie": "B"
+        },
+        {
+          "texte": "Des départements ouvrent l'accès direct aux kinésithérapeutes, certains en 2019, d'autres en 2021, d'autres en 2023 ; on suit les consultations chaque année de 2017 à 2025",
+          "categorie": "C"
+        },
+        {
+          "texte": "Les hôpitaux passent à un nouveau mode de financement par vagues successives selon leur taille, et on suit leurs durées de séjour sur dix ans",
+          "categorie": "C"
+        },
+        {
+          "texte": "Tous les départements reçoivent en 2021 une dotation pour la prévention, d'un montant variable ; on compare 2020 et 2022 selon le montant reçu par habitant",
+          "categorie": "D"
+        },
+        {
+          "texte": "Une taxe nationale sur les sodas touche davantage les régions où ils sont très consommés ; on compare l'obésité infantile avant et après selon la consommation initiale de chaque région",
+          "categorie": "D"
+        }
+      ],
+      "retour_correct": "Bien vu. Le nombre de périodes distingue 2×2 et 2×T ; G×T suppose plusieurs dates de traitement ; D×2 remplace l'opposition traité / non traité par une intensité continue.",
+      "retour_incorrect": "{n} sur {total}. Posez-vous deux questions : combien de périodes sont observées ? Le traitement arrive-t-il à une seule date, à plusieurs dates, ou avec une intensité variable pour tous ?",
+      "etiquette": "typologie DiD"
+    },
+    {
+      "type": "simulation",
+      "simulation": "tendances_paralleles",
+      "titre": "Des tendances parallèles avant la réforme : et après ?",
+      "notion": "Tendances parallèles, indices et preuve",
+      "contexte": "Quatre mini-graphiques montrent l'évolution d'un résultat pour un groupe traité et un groupe contrôle autour d'une réforme. Selon les cas, les tendances sont parallèles, convergentes, divergentes, ou le groupe traité réagit avant la réforme (anticipation). Choisissez le graphique où la DiD est la plus crédible, puis répondez aux questions.",
+      "questions": [
+        {
+          "type": "qcm",
+          "enonce": "Dans le graphique aux tendances parallèles, on apprend qu'une autre politique, touchant seulement le groupe traité, est entrée en vigueur la même année que la réforme. Que devient l'interprétation causale de la DiD ?",
+          "etiquette": "politique concomitante",
+          "options": [
+            {
+              "texte": "Elle n'est plus valable : sans la réforme, le groupe traité n'aurait pas évolué comme le contrôle, même si les tendances passées étaient parallèles",
+              "correct": true,
+              "retour": "Exact. Les tendances avant la réforme ne renseignent que sur le passé. Une politique concomitante qui touche Y⁰ du seul groupe traité viole les tendances parallèles par définition, et aucun graphique avant la réforme ne peut le détecter."
+            },
+            {
+              "texte": "Elle reste valable puisque les tendances étaient parallèles avant la réforme",
+              "correct": false,
+              "retour": "Des tendances passées parallèles sont un indice, pas une preuve. L'hypothèse porte sur l'évolution après la réforme en l'absence de traitement, et la seconde politique modifie justement cette évolution."
+            },
+            {
+              "texte": "Elle reste valable car le groupe contrôle absorbe l'effet de l'autre politique",
+              "correct": false,
+              "retour": "Le contrôle ne peut retirer que les chocs qu'il subit aussi. Une politique qui ne touche que le groupe traité se retrouve mélangée à l'effet de la réforme."
+            },
+            {
+              "texte": "Il suffit d'ajouter des années d'observation avant la réforme pour corriger le problème",
+              "correct": false,
+              "retour": "Plus de périodes avant renforcent l'étude d'événement, mais celle-ci ne voit que les tendances avant traitement. Le choc arrive en même temps que la réforme : il faut une falsification (autre groupe, autre résultat) ou une autre source de données."
+            }
+          ]
+        },
+        {
+          "type": "qcm",
+          "enonce": "Si l'on calcule quand même une DiD sur le graphique où les courbes s'écartent déjà avant la réforme, que mesure-t-elle ?",
+          "etiquette": "DiD avec tendances divergentes",
+          "options": [
+            {
+              "texte": "L'ATT plus un biais de tendances non parallèles",
+              "correct": true,
+              "retour": "Oui : δ = ATT + [évolution de Y⁰ du traité − évolution de Y⁰ du contrôle]. Si l'écart passé se prolonge, ce second terme n'est pas nul."
+            },
+            {
+              "texte": "L'ATT seul, car la DiD neutralise les différences entre groupes",
+              "correct": false,
+              "retour": "La DiD neutralise les écarts de niveau constants, pas les écarts de tendance. Une divergence qui se poursuit s'ajoute à l'effet estimé."
+            },
+            {
+              "texte": "L'effet moyen du traitement dans toute la population (ATE)",
+              "correct": false,
+              "retour": "La DiD vise l'ATT, l'effet sur le groupe traité. Ici, en plus, elle est biaisée par la divergence des tendances."
+            },
+            {
+              "texte": "Rien : la DiD vaut zéro quand les tendances ne sont pas parallèles",
+              "correct": false,
+              "retour": "Le calcul donne toujours un nombre (quatre moyennes). C'est son interprétation causale qui est compromise, pas le calcul."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "simulation",
+      "simulation": "anticipation",
+      "titre": "Annonce de la réforme et soins reportés",
+      "notion": "Absence d'anticipation, choix de la période de référence",
+      "contexte": "<b>Scénario fictif.<\/b> Une hausse du remboursement de certains soins est annoncée dans une région six mois avant son entrée en vigueur. On suit le nombre de consultations mensuelles dans cette région et dans une région contrôle. Le curseur règle le nombre de consultations reportées pendant les six mois entre l'annonce et la réforme. L'application compare deux DiD : l'une prend comme période de référence les mois précédant l'annonce, l'autre les six mois entre l'annonce et la réforme.",
+      "parametres": {
+        "effet": 6
+      },
+      "questions": [
+        {
+          "type": "qcm",
+          "enonce": "Augmentez le nombre de soins reportés. Que devient la DiD qui prend comme référence les six mois entre l'annonce et la réforme ?",
+          "etiquette": "sens du biais d'anticipation",
+          "options": [
+            {
+              "texte": "Elle surestime l'effet, d'autant plus que les soins reportés sont nombreux",
+              "correct": true,
+              "retour": "Oui. Les reports creusent la période de référence du groupe traité : son évolution vers la période après paraît plus forte, et l'effet est gonflé."
+            },
+            {
+              "texte": "Elle sous-estime l'effet",
+              "correct": false,
+              "retour": "Regardez le sens des reports : ils font baisser les consultations dans la période de référence du traité. Une référence plus basse rend la hausse apparente plus grande, pas plus petite."
+            },
+            {
+              "texte": "Elle ne change pas, puisque la région contrôle n'est pas concernée par l'annonce",
+              "correct": false,
+              "retour": "C'est le groupe traité qui réagit à l'annonce. Sa période de référence n'est plus « non traitée », ce qui fausse la première différence."
+            },
+            {
+              "texte": "Elle reste exacte : seule la DiD avec référence avant l'annonce est biaisée",
+              "correct": false,
+              "retour": "C'est l'inverse : la période avant l'annonce est la seule où le groupe traité n'a pas encore réagi. C'est elle qui sert de bonne référence."
+            }
+          ]
+        },
+        {
+          "type": "qcm",
+          "enonce": "Dans la formule du cours, δ = ATT(Post) + biais de tendances − ATT(Pré), comment se traduisent les soins reportés ?",
+          "etiquette": "formule anticipation",
+          "options": [
+            {
+              "texte": "Par un ATT(Pré) négatif, qui, une fois retranché, gonfle la DiD",
+              "correct": true,
+              "retour": "Exact. L'annonce a déjà un effet pendant la période de référence, ici négatif (moins de consultations). Retrancher un terme négatif revient à ajouter : la DiD surestime l'effet."
+            },
+            {
+              "texte": "Par un ATT(Pré) positif, qui réduit la DiD",
+              "correct": false,
+              "retour": "Ce serait le cas si les patients consultaient davantage dès l'annonce (effet de même sens que la réforme). Ici, ils reportent leurs soins : l'effet pendant la période de référence est négatif."
+            },
+            {
+              "texte": "Par un biais de tendances non parallèles, ATT(Pré) restant nul",
+              "correct": false,
+              "retour": "Le report est une réaction au traitement annoncé, pas une différence de tendance sans traitement. Il relève de l'anticipation : la période de référence est déjà traitée."
+            },
+            {
+              "texte": "Ils n'apparaissent pas dans la formule, qui ne concerne que la période après",
+              "correct": false,
+              "retour": "Le terme −ATT(Pré) sert justement au cas où la période de référence est traitée. C'est lui qui capte l'anticipation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "classement",
+      "titre": "Vaccination antigrippale en pharmacie : consolider l'évaluation",
+      "notion": "Prise effective du traitement et falsifications",
+      "contexte": "<b>Évaluation fictive.<\/b> En 2022, un département autorise les pharmaciens à vacciner contre la grippe sans prescription. On estime par doubles différences l'effet sur les hospitalisations pour grippe des plus de 65 ans, avec des départements témoins. Rangez chaque vérification dans la catégorie qui lui correspond.",
+      "categories": [
+        {
+          "id": "P",
+          "libelle": "Prise effective du traitement"
+        },
+        {
+          "id": "E",
+          "libelle": "Étude d'événement"
+        },
+        {
+          "id": "G",
+          "libelle": "Falsification : autre groupe, même résultat"
+        },
+        {
+          "id": "R",
+          "libelle": "Falsification : même groupe, autre résultat"
+        }
+      ],
+      "items": [
+        {
+          "texte": "Vérifier que le nombre de vaccinations réalisées en officine a bien augmenté dans le département après 2022",
+          "categorie": "P"
+        },
+        {
+          "texte": "Vérifier que la couverture vaccinale des plus de 65 ans a progressé plus vite que chez les témoins",
+          "categorie": "P"
+        },
+        {
+          "texte": "Estimer l'écart avec les témoins pour chaque saison de 2016 à 2021 et vérifier qu'il reste stable",
+          "categorie": "E"
+        },
+        {
+          "texte": "Vérifier qu'aucun écart ne se creuse durant l'hiver qui précède la réforme",
+          "categorie": "E"
+        },
+        {
+          "texte": "Refaire l'estimation sur les résidents d'EHPAD du département, déjà vaccinés sur place par leur médecin et donc non concernés",
+          "categorie": "G"
+        },
+        {
+          "texte": "Refaire l'estimation sur un département voisin qui n'a pas changé ses règles, en le comparant aux mêmes témoins",
+          "categorie": "G"
+        },
+        {
+          "texte": "Refaire l'estimation sur les hospitalisations pour fracture du col du fémur des plus de 65 ans",
+          "categorie": "R"
+        },
+        {
+          "texte": "Refaire l'estimation sur les hospitalisations pour appendicite des plus de 65 ans",
+          "categorie": "R"
+        }
+      ],
+      "retour_correct": "Bravo. La prise effective montre que le traitement a eu lieu ; l'étude d'événement examine les tendances avant ; les deux falsifications cherchent un « effet » là où il ne devrait pas y en avoir. Ensemble, ce sont des indices, pas une preuve.",
+      "retour_incorrect": "{n} sur {total}. Demandez-vous : vérifie-t-on que le traitement a eu lieu ? Regarde-t-on la période avant la réforme ? Change-t-on le groupe étudié, ou le résultat étudié ?",
+      "etiquette": "falsifications DiD"
+    },
+    {
+      "type": "simulation",
+      "simulation": "controle_synthetique",
+      "titre": "Construire une région synthétique",
+      "notion": "Contrôle synthétique",
+      "contexte": "<b>Données fictives.<\/b> En 2010, une région interdit la vente de tabac aux moins de 21 ans. Quatre régions donneuses n'ont pas pris cette mesure. Le graphique montre les paquets vendus par habitant de 2000 à 2016. Réglez les poids des quatre régions pour que la région synthétique suive au mieux la région traitée avant 2010 (défi : erreur avant 2010 inférieure à 1), puis lisez l'effet moyen après 2010.",
+      "questions": [
+        {
+          "type": "qcm",
+          "enonce": "Pourquoi les poids sont-ils choisis pour reproduire la région traitée avant 2010, et non sur toute la période 2000 à 2016 ?",
+          "etiquette": "ajustement avant traitement",
+          "options": [
+            {
+              "texte": "Parce qu'après 2010 l'écart entre la région traitée et la synthétique contient l'effet recherché : l'ajuster ferait disparaître l'effet",
+              "correct": true,
+              "retour": "Exact. Le contrôle synthétique doit représenter ce qui se serait passé sans la mesure. Seule la période avant traitement renseigne sur cette trajectoire sans être contaminée par l'effet."
+            },
+            {
+              "texte": "Parce que les données après 2010 sont moins fiables",
+              "correct": false,
+              "retour": "Rien n'indique un problème de qualité des données. La raison est logique : après 2010, la région traitée n'est plus un témoin de sa propre trajectoire sans mesure."
+            },
+            {
+              "texte": "Parce que les poids doivent être égaux après 2010",
+              "correct": false,
+              "retour": "Les poids sont fixés une fois pour toutes, puis appliqués à toute la période. C'est le choix de la période d'ajustement qui compte : avant traitement uniquement."
+            },
+            {
+              "texte": "Pour que l'hypothèse de tendances parallèles soit testable après 2010",
+              "correct": false,
+              "retour": "La trajectoire sans traitement de la région traitée après 2010 reste inobservable, quelle que soit la méthode. Le bon ajustement avant 2010 la rend seulement plus plausible."
+            }
+          ]
+        },
+        {
+          "type": "qcm",
+          "enonce": "On apprend que l'une des quatre régions donneuses a, elle aussi, interdit le tabac aux moins de 21 ans en 2012. Que faire ?",
+          "etiquette": "exclusion du pool de donneurs",
+          "options": [
+            {
+              "texte": "L'exclure du pool de donneurs, car elle a reçu une intervention semblable",
+              "correct": true,
+              "retour": "Oui : le cours recommande d'exclure les unités exposées à la même intervention. Après 2012, sa consommation baisserait elle aussi, la synthétique serait tirée vers le bas et l'effet serait sous-estimé."
+            },
+            {
+              "texte": "La garder : seuls comptent les poids, choisis sur la période avant 2010",
+              "correct": false,
+              "retour": "Les poids sont choisis avant 2010, mais ils servent à construire le contrefactuel après 2010. Une donneuse traitée en 2012 contamine précisément ce contrefactuel."
+            },
+            {
+              "texte": "Lui donner un poids plus fort, puisqu'elle a fait le même choix politique et ressemble donc à la région traitée",
+              "correct": false,
+              "retour": "Ressembler sur la décision politique n'est pas le critère. Une donneuse doit montrer ce qui se passe sans l'intervention : une région traitée ne le peut plus."
+            },
+            {
+              "texte": "La garder et ajouter un terme de biais d'anticipation",
+              "correct": false,
+              "retour": "Il ne s'agit pas d'anticipation de la région traitée, mais d'une donneuse qui reçoit le traitement. La solution prévue par la méthode est de l'écarter."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+{
+const SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; // capturé avant toute modification, pour l'export
+const SCRIPT_URL = ''; // collez ici l'URL /exec de votre déploiement Apps Script
+const SESSION = 'Parcours ' + new Date().toLocaleDateString('fr-FR');
+let lastT = Date.now();
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fmt = (v, d = 1) => (v > 1e-9 ? '+' : v < -1e-9 ? '−' : '') + Math.abs(v).toFixed(d).replace('.', ',');
+const nb = (v, d = 1) => v.toFixed(d).replace('.', ',').replace('-', '−');
+const num = v => String(Math.round(v * 100) / 100).replace('.', ',').replace('-', '−');
+const sgn = v => (v > 1e-9 ? '+' : v < -1e-9 ? '−' : '') + num(Math.abs(v));
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const strip = s => String(s).replace(/<[^>]*>/g, '');
+const listFr = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
+$('#mode').textContent = SCRIPT_URL ? 'Vos réponses sont envoyées à votre enseignant.' : 'Mode démonstration : rien ne quitte la page.';
+function elapsed() { const n = Date.now(), s = Math.round((n - lastT) / 1000); lastT = n; return s; }
+function envoyer(d) {
+  const row = Object.assign({ session: SESSION, pseudo: $('#pseudo').value.trim(), nom: $('#nom').value.trim(), prenom: $('#prenom').value.trim() }, d);
+  if (d.type !== 'fin') {
+    const tr = document.createElement('tr');
+    [row.question, row.reponse, row.bonne, row.correct ? 1 : 0, row.temps].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    $('#log').appendChild(tr);
+  }
+  if (!SCRIPT_URL) return;
+  fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }).catch(() => {});
+}
+/* graine fixe : tous les étudiants voient les mêmes données */
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+const rnd = () => gauss(Math.random);
+function shuffle(a, r = Math.random) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function fit(xs, ys) { const mx = mean(xs), my = mean(ys); let a = 0, b = 0; xs.forEach((x, i) => { a += (x - mx) * (ys[i] - my); b += (x - mx) ** 2; }); const s = a / b; return { s, i: my - s * mx }; }
+function corr(xs, ys) { const mx = mean(xs), my = mean(ys); let a = 0, b = 0, c = 0; xs.forEach((x, i) => { a += (x - mx) * (ys[i] - my); b += (x - mx) ** 2; c += (ys[i] - my) ** 2; }); return a / Math.sqrt(b * c); }
+function domain(vals, pad = 0.15) { const lo = Math.min(...vals), hi = Math.max(...vals), d = (hi - lo) || Math.abs(hi) || 1; return [lo - d * pad, hi + d * pad]; }
+function ticks(lo, hi, n = 4) { const st0 = (hi - lo) / n, mag = 10 ** Math.floor(Math.log10(st0)), st = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= st0); const out = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) out.push(+v.toFixed(6)); return out; }
+function hashSeed(s) { let h = 2166136261; for (const ch of String(s)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+
+/* ---------- SVG ---------- */
+const L = (x1, y1, x2, y2, st) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="${st}"/>`;
+const T = (x, y, s, st = '', a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:13px;fill:var(--mut);${st}">${s}</text>`;
+const C = (x, y, r, st) => `<circle cx="${x}" cy="${y}" r="${r}" style="${st}"/>`;
+const PL = (pts, st) => `<polyline points="${pts.map(p => p.join(',')).join(' ')}" style="fill:none;${st}"/>`;
+function arrow(x1, y1, x2, y2, col, w = 2.5) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 8;
+  return L(x1, y1, x2, y2, `stroke:${col};stroke-width:${w}`) + `<polygon points="${x2},${y2} ${x2 - h * Math.cos(a - .4)},${y2 - h * Math.sin(a - .4)} ${x2 - h * Math.cos(a + .4)},${y2 - h * Math.sin(a + .4)}" style="fill:${col}"/>`;
+}
+function plot(svg, o) {
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 260, m = Object.assign({ l: 46, r: 14, t: 14, b: 30 }, o.m);
+  if (o.yl) m.t = Math.max(m.t, 26);
+  if (o.xl && o.xt) m.b = Math.max(m.b, 44);
+  const sx = x => m.l + (x - o.xd[0]) / (o.xd[1] - o.xd[0]) * (W - m.l - m.r);
+  const sy = y => H - m.b - (y - o.yd[0]) / (o.yd[1] - o.yd[0]) * (H - m.t - m.b);
+  let s = '';
+  (o.yt || []).forEach(y => { s += L(m.l, sy(y), W - m.r, sy(y), 'stroke:var(--line)') + T(m.l - 6, sy(y) + 4, o.yf ? o.yf(y) : nb(y, 0), '', 'end'); });
+  (o.xt || []).forEach(x => { s += T(sx(x), H - m.b + 18, o.xf ? o.xf(x) : x, '', 'middle'); });
+  if (o.xl) s += T(W - m.r, H - 2, o.xl, '', 'end');
+  if (o.yl) s += T(m.l - 6, m.t - 12, o.yl, '', 'start');
+  return { W, H, m, sx, sy, s };
+}
+const COL = { T: 'var(--t)', C: 'var(--c)' };
+
+/* ---------- suivi et questions ---------- */
+let EX = [], cur = 0;
+function log(ex, q, rep, bonne, ok) {
+  ex.tries++; if (ex.first === null) ex.first = ok; if (ok) ex.done = true;
+  envoyer({ question: `Ex ${ex.n} · ${q}`, reponse: rep, bonne, correct: ok, temps: elapsed() });
+  renderNav();
+}
+function feedback(fb, ok, msg) { fb.innerHTML = `<span class="${ok ? 'ok' : 'ko'}">${ok ? '✓' : '✗'}</span> ${msg}`; fb.classList.add('on'); }
+const near = (v, x, tol = 0.051) => Math.abs(v - x) <= tol;
+
+function qcm(ex, host, q, name) {
+  host.innerHTML = `<h3>${q.enonce}</h3>` + q.options.map((o, i) => `<label class="opt"><input type="radio" name="${name}" value="${i}">${o.texte}</label>`).join('') + `<button>Valider</button><div class="fb"></div><p class="hist"></p>`;
+  const tries = [], good = q.options.find(o => o.correct);
+  $('button', host).addEventListener('click', () => {
+    const r = $('input:checked', host); if (!r) return;
+    const o = q.options[+r.value], ok = o.correct === true;
+    tries.push(`${ok ? '✓' : '✗'} ${String.fromCharCode(65 + +r.value)}`);
+    feedback($('.fb', host), ok, o.retour || '');
+    $('.hist', host).textContent = 'Vos réponses : ' + tries.join(' · ');
+    log(ex, q.etiquette || 'QCM', strip(o.texte), strip(good.texte), ok);
+  });
+}
+function numq(ex, host, q, onOk) {
+  const tol = q.tolerance ?? 0.051;
+  host.innerHTML = `<h3>${q.enonce}</h3><div class="row"><input type="text" inputmode="decimal" autocomplete="off" style="width:8em"> <span>${q.unite || ''}</span><button>Valider</button></div><div class="fb"></div><p class="hist"></p>`;
+  const tries = [], inp = $('input', host);
+  const check = v => {
+    if (near(v, q.reponse, tol)) return [true, q.retour_correct || 'Exact.'];
+    const e = (q.erreurs || []).find(e => near(v, e.valeur, tol));
+    return [false, e ? e.retour : (q.retour_defaut || 'Ce n\'est pas la bonne valeur.')];
+  };
+  const go = () => {
+    const v = parseFloat(inp.value.replace(',', '.').replace('−', '-')); if (isNaN(v)) return;
+    const [ok, msg] = check(v);
+    tries.push(`${ok ? '✓' : '✗'} ${num(v)}`);
+    feedback($('.fb', host), ok, msg);
+    $('.hist', host).textContent = 'Vos essais : ' + tries.join(' · ');
+    log(ex, q.etiquette || 'réponse numérique', num(v), num(q.reponse), ok);
+    if (ok && onOk) onOk();
+  };
+  $('button', host).addEventListener('click', go);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+function renderQ(ex, host, q, name, onOk) { if (q.type === 'numerique') numq(ex, host, q, onOk); else qcm(ex, host, q, name); }
+function addHost(ex) { const h = document.createElement('div'); h.className = 'qblock'; ex.el.querySelector('.qcol').appendChild(h); return h; }
+const mk = ex => ({ u: s => ex.id + '-' + s, g: s => ex.el.querySelector('#' + ex.id + '-' + s) });
+const tableHTML = (head, rows) => `<div class="scroll"><table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+/* =====================================================================
+   TYPES GÉNÉRIQUES : entièrement décrits par le JSON
+   ===================================================================== */
+const TYPES = {};
+
+TYPES.questions = (d, ex) => ({
+  body: d.tableau ? `<div class="grid"><div>${tableHTML(d.tableau.entetes, d.tableau.lignes)}</div><div class="qcol"></div></div>` : `<div class="qcol" style="max-width:760px"></div>`
+});
+
+TYPES.ordre = (d, ex) => {
+  const { u, g } = mk(ex), good = d.elements, n = good.length;
+  const shown = d.ordre_affiche || shuffle(good, mulberry(hashSeed(d.titre)));
+  let seq = []; const hist = [];
+  const render = () => {
+    g('chips').innerHTML = shown.map((s, k) => `<button class="chip${seq.includes(s) ? ' used' : ''}" data-k="${k}">${s}</button>`).join('');
+    g('seq').innerHTML = good.map((_, i) => `<button class="slot${seq[i] ? ' full' : ''}" data-i="${i}">${seq[i] ? (i + 1) + '. ' + seq[i] : (i + 1) + '.'}</button>`).join('');
+    g('ok').disabled = seq.length < n;
+  };
+  return {
+    body: `<div class="row" id="${u('chips')}"></div><div class="seq" id="${u('seq')}"></div><div class="row"><button id="${u('ok')}" disabled>Vérifier</button><button class="ghost" id="${u('clr')}">Recommencer</button></div><div class="fb" id="${u('fb')}"></div><p class="hist" id="${u('h')}"></p><div class="qcol"></div>`,
+    init() {
+      g('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c && !seq.includes(shown[+c.dataset.k])) { seq.push(shown[+c.dataset.k]); render(); } });
+      g('seq').addEventListener('click', e => { const s = e.target.closest('.slot'); if (s && seq[+s.dataset.i]) { seq.splice(+s.dataset.i, 1); render(); } });
+      g('clr').onclick = () => { seq = []; render(); };
+      g('ok').onclick = () => {
+        const k = seq.filter((s, i) => s === good[i]).length, ok = k === n;
+        hist.push(`${ok ? '✓' : '✗'} ${k}/${n}`);
+        feedback(g('fb'), ok, ok ? (d.retour_correct || 'Bon ordre.') : (d.retour_incorrect || '{n} élément(s) sur {total} bien placé(s).').replace('{n}', k).replace('{total}', n));
+        g('h').textContent = 'Vos essais : ' + hist.join(' · ');
+        log(ex, d.etiquette || 'ordre', seq.join(' > '), good.join(' > '), ok);
+      };
+      render();
+    }
+  };
+};
+
+TYPES.classement = (d, ex) => {
+  const { u, g } = mk(ex), IT = d.items, CAT = d.categories, ans = Array(IT.length).fill(null), hist = [];
+  const render = check => {
+    g('l').innerHTML = IT.map((it, i) => `<div class="it"><span>${check && ans[i] ? (ans[i] === it.categorie ? '<span class="ok">✓</span> ' : '<span class="ko">✗</span> ') : ''}${it.texte}</span><div class="seg">${CAT.map(c => `<button data-i="${i}" data-v="${c.id}" class="${ans[i] === c.id ? 'on' : ''}">${c.libelle}</button>`).join('')}</div></div>`).join('');
+  };
+  return {
+    body: `<div class="sort" id="${u('l')}"></div><div class="row" style="margin-top:10px"><button id="${u('ok')}">Vérifier</button></div><div class="fb" id="${u('fb')}"></div><p class="hist" id="${u('h')}"></p><div class="qcol"></div>`,
+    init() {
+      g('l').addEventListener('click', e => { const b = e.target.closest('.seg button'); if (b) { ans[+b.dataset.i] = b.dataset.v; render(false); } });
+      g('ok').onclick = () => {
+        if (ans.includes(null)) { feedback(g('fb'), false, `Classez les ${IT.length} éléments avant de vérifier.`); return; }
+        const k = ans.filter((a, i) => a === IT[i].categorie).length, ok = k === IT.length;
+        hist.push(`${ok ? '✓' : '✗'} ${k}/${IT.length}`); render(true);
+        feedback(g('fb'), ok, ok ? (d.retour_correct || 'Tout est bien classé.') : (d.retour_incorrect || '{n} sur {total}.').replace('{n}', k).replace('{total}', IT.length));
+        g('h').textContent = 'Vos essais : ' + hist.join(' · ');
+        log(ex, d.etiquette || 'classement', ans.join(''), IT.map(x => x.categorie).join(''), ok);
+      };
+      render(false);
+    }
+  };
+};
+
+/* =====================================================================
+   SIMULATIONS : codées ici, appelées par leur identifiant
+   DEFAUTS = paramètres utilisés si le JSON n'en fournit pas
+   ===================================================================== */
+const SIMS = {}, DEFAUTS = {}, VERIF = {};
+const isNums = (a, n) => Array.isArray(a) && a.every(x => typeof x === 'number') && (n === undefined || a.length === n);
+
+/* --- corrélation et confusion (scénario fixe : communes, médecins, décès) --- */
+SIMS.correlation_confusion = (p, ex) => {
+  const { u, g } = mk(ex), R = mulberry(p.graine ?? 2026), rn = () => gauss(R);
+  const D = Array.from({ length: 40 }, () => { const pop = Math.exp(Math.log(800) + R() * (Math.log(60000) - Math.log(800))); return { pop, med: pop / 1000 * 3.4 * Math.exp(0.25 * rn()), dec: pop / 1000 * 9.5 * Math.exp(0.18 * rn()) }; });
+  function draw() {
+    const rate = g('rate').checked, svg = g('s');
+    const xs = D.map(d => rate ? d.med / d.pop * 1000 : d.med), ys = D.map(d => rate ? d.dec / d.pop * 1000 : d.dec);
+    const xd = [0, Math.max(...xs) * 1.05], yd = [0, Math.max(...ys) * 1.05];
+    const f = plot(svg, { xd, yd, yt: [0, yd[1] / 2, yd[1]].map(v => +v.toFixed(rate ? 1 : 0)), xt: [0, xd[1] / 2, xd[1]].map(v => +v.toFixed(rate ? 1 : 0)), xf: x => nb(x, rate ? 1 : 0), yf: y => nb(y, rate ? 1 : 0), xl: rate ? 'médecins pour 1 000 hab.' : 'nombre de médecins', yl: rate ? 'décès pour 1 000 hab.' : 'nombre de décès' });
+    let s = f.s;
+    D.forEach((d, i) => { s += `<g><title>${Math.round(d.pop)} habitants</title>${C(f.sx(xs[i]), f.sy(ys[i]), 3 + Math.sqrt(d.pop) / 40, 'fill:var(--t);opacity:.6;stroke:var(--card)')}</g>`; });
+    svg.innerHTML = s;
+    g('r').textContent = nb(corr(xs, ys), 2);
+  }
+  return {
+    body: `<div class="grid"><div><svg class="h300" id="${u('s')}" role="img" aria-label="Médecins et décès par commune"></svg><label class="chk"><input type="checkbox" id="${u('rate')}"> Rapporter à 1 000 habitants</label><div class="kpis"><div class="kpi"><b id="${u('r')}"></b>corrélation</div></div></div><div class="qcol"></div></div>`,
+    init() { g('rate').onchange = draw; }, draw
+  };
+};
+
+/* --- résultats potentiels --- */
+DEFAUTS.resultats_potentiels = { y1: [72, 64, 58, 80, 55, 69], y0: [60, 66, 50, 71, 57, 61] };
+VERIF.resultats_potentiels = p => isNums(p.y1) && isNums(p.y0, p.y1.length) && p.y1.length >= 2 ? null : '"y1" et "y0" doivent être deux listes de nombres de même longueur (au moins 2).';
+SIMS.resultats_potentiels = (p, ex) => {
+  const { u, g } = mk(ex), Y1 = p.y1, Y0 = p.y0, n = Y1.length, tr = Array(n).fill(null);
+  const render = () => {
+    const god = g('god').checked;
+    g('c').innerHTML = tr.map((t, i) => {
+      const cell = (lab, v, obs) => `<div class="cell"><span>${lab}</span><span class="${obs ? '' : god ? 'god' : 'q'}">${obs || god ? num(v) : '?'}</span></div>`;
+      return `<div class="pc"><b>Patient ${i + 1}</b>${cell('Y¹', Y1[i], t === true)}${cell('Y⁰', Y0[i], t === false)}${god ? `<div class="cell god"><span>effet</span><span>${sgn(Y1[i] - Y0[i])}</span></div>` : ''}<div class="seg" style="margin-top:6px"><button data-i="${i}" data-v="1" class="${t === true ? 'on' : ''}">Traité</button><button data-i="${i}" data-v="0" class="${t === false ? 'on' : ''}">Non</button></div></div>`;
+    }).join('');
+    g('n').textContent = tr.filter(t => t !== null).length + ' / ' + 2 * n;
+  };
+  return {
+    body: `<div class="grid"><div><div class="cards" id="${u('c')}"></div><div class="kpis"><div class="kpi"><b id="${u('n')}">0 / ${2 * n}</b>cases observées</div></div><label class="chk"><input type="checkbox" id="${u('god')}"> Mode omniscient (impossible dans la réalité)</label></div><div class="qcol"></div></div>`,
+    init() { g('c').addEventListener('click', e => { const b = e.target.closest('.seg button'); if (b) { tr[+b.dataset.i] = b.dataset.v === '1'; render(); } }); g('god').onchange = render; render(); }
+  };
+};
+
+/* --- ATE et ATT : questions de calcul générées à partir des données --- */
+DEFAUTS.ate_att = { y1: [70, 55, 80, 62, 48], y0: [50, 60, 55, 52, 53], traites: [1, 0, 1, 0, 0], unite: 'points' };
+VERIF.ate_att = p => {
+  if (!(isNums(p.y1) && isNums(p.y0, p.y1.length) && isNums(p.traites, p.y1.length))) return '"y1", "y0" et "traites" doivent être trois listes de nombres de même longueur.';
+  if (!p.traites.some(Boolean) || p.traites.every(Boolean)) return '"traites" doit contenir au moins un 1 et au moins un 0.';
+  return null;
+};
+SIMS.ate_att = (p, ex) => {
+  const { u, g } = mk(ex), Y1 = p.y1, Y0 = p.y0, TR = p.traites, unite = p.unite || 'points', n = Y1.length;
+  const eff = Y1.map((y, i) => y - Y0[i]), ti = TR.map((t, i) => t ? i : -1).filter(i => i >= 0);
+  const ATE = mean(eff), ATT = mean(ti.map(i => eff[i])), SDO = mean(ti.map(i => Y1[i])) - mean(Y0.filter((_, i) => !TR[i]));
+  const somme = a => a.map((v, i) => i === 0 ? num(v) : (v < 0 ? ' − ' : ' + ') + num(Math.abs(v))).join('');
+  const sh = { ate: false, att: false };
+  const qa = { type: 'numerique', enonce: `ATE sur ces ${n} patients ?`, unite, reponse: ATE, etiquette: 'ATE',
+    retour_correct: `ATE = moyenne des effets individuels (${somme(eff)}) / ${n} = ${num(ATE)}.`,
+    erreurs: near(SDO, ATE) ? [] : [{ valeur: SDO, retour: 'C\'est la différence des moyennes observées entre traités et non traités, pas l\'ATE. Utilisez les deux colonnes pour chaque patient.' }],
+    retour_defaut: `Calculez Y¹ − Y⁰ pour chaque patient (les barres du graphique), puis faites la moyenne sur les ${n}.` };
+  const qb = { type: 'numerique', enonce: 'ATT, l\'effet moyen chez les traités ?', unite, reponse: ATT, etiquette: 'ATT',
+    retour_correct: `ATT = (${somme(ti.map(i => eff[i]))}) / ${ti.length} = ${num(ATT)}.` + (ATT > ATE + 0.05 ? ' Ici les traités sont ceux qui en profitent le plus : ATT et ATE diffèrent.' : ATT < ATE - 0.05 ? ' Ici les traités en profitent moins que la moyenne : ATT et ATE diffèrent.' : ' Ici ATT et ATE coïncident.'),
+    erreurs: near(ATE, ATT) ? [] : [{ valeur: ATE, retour: 'C\'est l\'ATE. L\'ATT ne garde que les patients traités.' }],
+    retour_defaut: `Moyenne de Y¹ − Y⁰ sur ${ti.length > 1 ? 'les patients' : 'le patient'} ${listFr(ti.map(i => i + 1))} seulement.` };
+  function draw() {
+    const svg = g('s'), yd = domain([0, ...eff, ATE, ATT], 0.2), yt = ticks(yd[0], yd[1]);
+    const f = plot(svg, { xd: [0.4, n + 0.6], yd, yt, xt: eff.map((_, i) => i + 1), xf: x => 'P' + x, yl: 'Y¹ − Y⁰' });
+    let s = f.s + L(f.m.l, f.sy(0), f.W - f.m.r, f.sy(0), 'stroke:var(--mut)');
+    const bw = (f.sx(2) - f.sx(1)) * 0.5;
+    eff.forEach((e, i) => { const y0 = f.sy(Math.max(e, 0)), h = Math.abs(f.sy(e) - f.sy(0)); s += `<rect x="${f.sx(i + 1) - bw / 2}" y="${y0}" width="${bw}" height="${h}" rx="4" style="fill:${TR[i] ? 'var(--t)' : 'var(--mut)'}"/>` + T(f.sx(i + 1), e >= 0 ? y0 - 5 : y0 + h + 14, sgn(e), 'fill:var(--ink)', 'middle'); });
+    if (sh.ate) s += L(f.m.l, f.sy(ATE), f.W - f.m.r, f.sy(ATE), 'stroke:var(--ink);stroke-width:2;stroke-dasharray:6 4') + T(f.W - f.m.r, f.sy(ATE) - 5, 'ATE ' + num(ATE), 'fill:var(--ink);font-weight:600', 'end');
+    if (sh.att) s += L(f.m.l, f.sy(ATT), f.W - f.m.r, f.sy(ATT), 'stroke:var(--t);stroke-width:2;stroke-dasharray:6 4') + T(f.W - f.m.r, f.sy(ATT) - 5, 'ATT ' + num(ATT), 'fill:var(--t);font-weight:600', 'end');
+    svg.innerHTML = s;
+  }
+  return {
+    body: `<div class="grid"><div>${tableHTML(['Patient', 'Y¹', 'Y⁰', 'Traité'], Y1.map((y, i) => [i + 1, num(y), num(Y0[i]), TR[i] ? 'Oui' : 'Non']))}<svg class="h200" id="${u('s')}" role="img" aria-label="Effet individuel de chaque patient"></svg></div><div class="qcol"></div></div>`,
+    init() {
+      numq(ex, addHost(ex), qa, () => { sh.ate = true; draw(); });
+      numq(ex, addHost(ex), qb, () => { sh.att = true; draw(); });
+    }, draw
+  };
+};
+
+/* --- biais de sélection et tirage au sort --- */
+DEFAUTS.selection_randomisation = { y0: [30, 35, 40, 50, 60, 65, 70, 80], effets: [12, 10, 8, 10, 9, 11, 10, 10] };
+VERIF.selection_randomisation = p => isNums(p.y0) && isNums(p.effets, p.y0.length) && p.y0.length >= 4 ? null : '"y0" et "effets" doivent être deux listes de nombres de même longueur (au moins 4).';
+SIMS.selection_randomisation = (p, ex) => {
+  const { u, g } = mk(ex), Y0 = p.y0, EF = p.effets, n = Y0.length, Y1 = Y0.map((y, i) => y + EF[i]), ATE = mean(EF), half = Math.floor(n / 2);
+  const spread = Math.max(10, (Math.max(...Y0) - Math.min(...Y0)) * 0.75), xd = [ATE - spread, ATE + spread];
+  const sdoOf = t => { const a = Y1.filter((_, i) => t[i]), b = Y0.filter((_, i) => !t[i]); return a.length && b.length ? mean(a) - mean(b) : null; };
+  const t = Y0.map((_, i) => i % 2 === 0), pts = []; let dare = false;
+  const render = () => {
+    g('p').innerHTML = Y0.map((y, i) => `<button class="chip${t[i] ? ' sel' : ''}" data-i="${i}">P${i + 1}<br><span style="font-weight:400">Y⁰ ${num(y)} · Y¹ ${num(Y1[i])}</span></button>`).join('');
+    const s = sdoOf(t);
+    g('sdo').textContent = s === null ? '–' : sgn(s);
+    g('b').textContent = s === null ? '–' : sgn(s - ATE);
+    if (s !== null && s < 0 && !dare) { dare = true; feedback(g('fb'), true, '<b>Défi réussi.</b> En traitant les plus graves, leur Y⁰ bas tire la comparaison vers le bas : le biais de sélection dépasse l\'effet réel.'); log(ex, 'défi SDO négative', 'traités : ' + t.map((v, i) => v ? 'P' + (i + 1) : '').filter(Boolean).join(' '), 'traiter les plus graves', true); }
+    draw();
+  };
+  const drawK = () => { const k = shuffle([...Array(n).keys()]).slice(0, half), a = Array(n).fill(false); k.forEach(i => a[i] = true); return sdoOf(a); };
+  function draw() {
+    const svg = g('s'), f = plot(svg, { xd, yd: [0, 8], xt: ticks(xd[0], xd[1], 5), xf: x => fmt(x, 0), m: { l: 14, r: 14, t: 6 } });
+    let s = f.s + L(f.sx(ATE), f.m.t, f.sx(ATE), f.H - f.m.b, 'stroke:var(--ink);stroke-width:2;stroke-dasharray:5 4') + T(f.sx(ATE) + 5, f.m.t + 10, 'ATE', 'fill:var(--ink);font-weight:600');
+    s += L(f.m.l, f.H - f.m.b, f.W - f.m.r, f.H - f.m.b, 'stroke:var(--mut)');
+    const cnt = {}, bin = spread / 25;
+    pts.forEach(q => { const v = Math.max(xd[0], Math.min(xd[1], q.v)), k = Math.round(v / bin), c = cnt[k] = (cnt[k] || 0) + 1; s += C(f.sx(v), f.H - f.m.b - 5 - (c - 1) * 9, 4, q.r ? 'fill:var(--t)' : 'fill:var(--card);stroke:var(--ink);stroke-width:2'); });
+    if (!pts.length) s += T(f.W / 2, f.H / 2, 'Vos choix et tirages s\'empilent ici', '', 'middle');
+    svg.innerHTML = s;
+  }
+  return {
+    body: `<div class="grid"><div><div class="row" id="${u('p')}"></div><div class="kpis"><div class="kpi"><b>${sgn(ATE)}</b>vrai effet (ATE)</div><div class="kpi"><b id="${u('sdo')}">–</b>différence observée</div><div class="kpi"><b id="${u('b')}">–</b>biais de sélection</div></div><div class="row"><button id="${u('keep')}">Garder ce choix</button><button class="ghost" id="${u('r1')}">Tirage au sort</button><button class="ghost" id="${u('r20')}">20 tirages</button></div><div class="legend"><span><i style="border:2px solid var(--ink)"></i>vos choix</span><span><i style="background:var(--t)"></i>tirages au sort</span></div><svg class="h140" id="${u('s')}" role="img" aria-label="Historique des différences observées"></svg><p class="note"><b>Défi :</b> composez un groupe traité qui fait croire que le traitement est nocif.</p><div class="fb" id="${u('fb')}"></div></div><div class="qcol"></div></div>`,
+    init() {
+      g('p').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { t[+b.dataset.i] = !t[+b.dataset.i]; render(); } });
+      g('keep').onclick = () => { const s = sdoOf(t); if (s !== null) { pts.push({ v: s, r: false }); draw(); } };
+      g('r1').onclick = () => { pts.push({ v: drawK(), r: true }); draw(); };
+      g('r20').onclick = () => { for (let i = 0; i < 20; i++) pts.push({ v: drawK(), r: true }); draw(); };
+      render();
+    }, draw
+  };
+};
+
+/* --- facteur de confusion (scénario fixe : éducation, santé, milieu familial) --- */
+SIMS.confusion_education = (p, ex) => {
+  const { u, g } = mk(ex), R = mulberry(p.graine ?? 2026), rn = () => gauss(R);
+  const P = Array.from({ length: 120 }, () => { const m = R() < 0.5 ? 1 : 0, e = 10 + 3 * m + 2 * rn(); return { m, e, y: 50 + 1.0 * e + 8 * m + 3 * rn() }; });
+  function draw() {
+    const adj = g('m').checked, dag = g('dag');
+    const W = dag.clientWidth || 500, nodes = [['Milieu familial', W / 2, 22], ['Éducation', W * 0.18, 92], ['Santé', W * 0.82, 92]];
+    let d = arrow(W / 2 - 40, 32, W * 0.18 + 30, 78, 'var(--c)') + arrow(W / 2 + 40, 32, W * 0.82 - 30, 78, 'var(--c)') + arrow(W * 0.18 + 52, 92, W * 0.82 - 40, 92, 'var(--t)');
+    nodes.forEach(([nm, x, y]) => { d += `<rect x="${x - 58}" y="${y - 14}" width="116" height="26" rx="13" style="fill:var(--card);stroke:var(--ink)"/>` + T(x, y + 4, nm, 'fill:var(--ink);font-weight:600', 'middle'); });
+    dag.innerHTML = d;
+    const svg = g('s'), f = plot(svg, { xd: [4, 20], yd: [50, 90], xt: [5, 10, 15, 20], yt: [50, 60, 70, 80, 90], xl: 'années d\'études', yl: 'santé' });
+    let s = f.s;
+    P.forEach(q => { s += C(f.sx(q.e), f.sy(q.y), 3.5, `fill:${adj ? (q.m ? 'var(--t)' : 'var(--c)') : 'var(--mut)'};opacity:.6`); });
+    const line = (pp, col, lab) => { const r = fit(pp.map(q => q.e), pp.map(q => q.y)), x1 = Math.min(...pp.map(q => q.e)), x2 = Math.max(...pp.map(q => q.e)); return L(f.sx(x1), f.sy(r.i + r.s * x1), f.sx(x2), f.sy(r.i + r.s * x2), `stroke:${col};stroke-width:3`) + T(f.sx(x2) + 4, f.sy(r.i + r.s * x2), lab, `fill:${col};font-weight:600`); };
+    let k;
+    if (adj) { const a = P.filter(q => q.m), b = P.filter(q => !q.m); s += line(a, 'var(--t)', 'favorable') + line(b, 'var(--c)', 'défavorable'); k = (fit(a.map(q => q.e), a.map(q => q.y)).s + fit(b.map(q => q.e), b.map(q => q.y)).s) / 2; }
+    else { s += line(P, 'var(--ink)', ''); k = fit(P.map(q => q.e), P.map(q => q.y)).s; }
+    svg.innerHTML = s;
+    g('k').textContent = fmt(k, 2) + (adj ? ' à milieu égal' : ' sans ajustement');
+  }
+  return {
+    body: `<div class="grid"><div><svg class="h110" id="${u('dag')}" role="img" aria-label="Graphe causal à trois variables"></svg><svg class="h260" id="${u('s')}" role="img" aria-label="Santé selon les années d'études"></svg><label class="chk"><input type="checkbox" id="${u('m')}"> Comparer à milieu familial égal</label><div class="kpis"><div class="kpi"><b id="${u('k')}"></b>points de santé par année d'études</div></div></div><div class="qcol"></div></div>`,
+    init() { g('m').onchange = draw; }, draw
+  };
+};
+
+/* --- randomisation et inobservables (scénario fixe : âge, motivation) --- */
+SIMS.randomisation_equilibre = (p, ex) => {
+  const { u, g } = mk(ex), R = mulberry(p.graine ?? 2026), rn = () => gauss(R);
+  const POP = Array.from({ length: 200 }, () => ({ age: 60 + 10 * rn(), mot: rn() })), pts = [];
+  const run = mode => { for (let k = 0; k < 10; k++) { const t = POP.map(q => mode === 'r' ? Math.random() < 0.5 : Math.random() < 1 / (1 + Math.exp(-1.5 * q.mot))); const a = POP.filter((_, i) => t[i]), b = POP.filter((_, i) => !t[i]); pts.push({ x: mean(a.map(q => q.age)) - mean(b.map(q => q.age)), y: mean(a.map(q => q.mot)) - mean(b.map(q => q.mot)), m: mode }); } draw(); };
+  function draw() {
+    const svg = g('s'), f = plot(svg, { xd: [-5, 5], yd: [-1.4, 1.4], xt: [-4, -2, 0, 2, 4], yt: [-1, -0.5, 0, 0.5, 1], xf: x => fmt(x, 0), yf: y => fmt(y), xl: 'écart d\'âge traités − autres (ans)', yl: 'écart de motivation' });
+    let s = f.s + L(f.sx(0), f.m.t, f.sx(0), f.H - f.m.b, 'stroke:var(--mut)') + L(f.m.l, f.sy(0), f.W - f.m.r, f.sy(0), 'stroke:var(--mut)');
+    pts.forEach(q => { s += C(f.sx(Math.max(-5, Math.min(5, q.x))), f.sy(Math.max(-1.4, Math.min(1.4, q.y))), 4.5, q.m === 'r' ? 'fill:var(--t);opacity:.8' : 'fill:none;stroke:var(--c);stroke-width:2'); });
+    if (!pts.length) s += T(f.W / 2, f.sy(0.7), 'Chaque groupe formé ajoute un point', '', 'middle');
+    svg.innerHTML = s;
+  }
+  return {
+    body: `<div class="grid"><div><div class="row"><button id="${u('c')}">Les patients choisissent ×10</button><button class="ghost" id="${u('r')}">Tirage au sort ×10</button></div><div class="legend"><span><i style="border:2px solid var(--c)"></i>libre choix</span><span><i style="background:var(--t)"></i>tirage au sort</span></div><svg class="h260" id="${u('s')}" role="img" aria-label="Écarts entre groupes pour l'âge et la motivation"></svg></div><div class="qcol"></div></div>`,
+    init() { g('c').onclick = () => run('c'); g('r').onclick = () => run('r'); }, draw
+  };
+};
+
+/* --- SUTVA (scénario fixe : deux quartiers, dépistage ; effet réglable) --- */
+DEFAUTS.sutva = { effet: 10 };
+VERIF.sutva = p => typeof p.effet === 'number' && p.effet > 0 && p.effet <= 50 ? null : '"effet" doit être un nombre entre 1 et 50 (points de pourcentage).';
+SIMS.sutva = (p, ex) => {
+  const { u, g } = mk(ex), E = p.effet, pts = [];
+  function draw() {
+    const sp = +g('sl').value / 100, est = E * (1 - sp);
+    g('v').textContent = Math.round(sp * 100) + ' %'; g('e').textContent = sgn(est);
+    const svg = g('m'), W = svg.clientWidth || 500, H = svg.clientHeight || 200, pw = (W - 30) / 2;
+    let s = '';
+    [['A, avec campagne', 0, 0.4 + E / 100], ['B, sans campagne', 1, 0.4 + E / 100 * sp]].forEach(([nm, k, rate]) => {
+      const x0 = k * (pw + 30);
+      s += `<rect x="${x0}" y="20" width="${pw}" height="${H - 24}" rx="10" style="fill:none;stroke:${k ? 'var(--c)' : 'var(--t)'};stroke-width:2"/>` + T(x0 + 8, 14, `${nm} : ${Math.round(rate * 100)} % dépistés`, 'fill:var(--ink);font-weight:600');
+      for (let i = 0; i < 60; i++) { const on = (i / 60) < rate; s += C(x0 + (i % 10 + 0.5) * pw / 10, 26 + (Math.floor(i / 10) + 0.5) * (H - 30) / 6, Math.min(8, pw / 30), on ? `fill:${k ? 'var(--c)' : 'var(--t)'}` : 'fill:none;stroke:var(--mut)'); }
+    });
+    svg.innerHTML = s;
+    const f = plot(g('h'), { xd: [0, 100], yd: [0, E], xt: [0, 50, 100], yt: [0, E / 2, E], yf: y => num(y), xf: x => x + ' %', m: { t: 8, b: 24 }, yl: 'estimé' });
+    let t = f.s + L(f.m.l, f.sy(E), f.W - f.m.r, f.sy(E), 'stroke:var(--t);stroke-dasharray:5 4');
+    pts.forEach(q => { t += C(f.sx(q), f.sy(E * (1 - q / 100)), 4.5, 'fill:var(--ink)'); });
+    t += C(f.sx(sp * 100), f.sy(est), 6, 'fill:none;stroke:var(--ink);stroke-width:2');
+    g('h').innerHTML = t;
+  }
+  return {
+    body: `<div class="grid"><div><svg class="h200" id="${u('m')}" role="img" aria-label="Habitants dépistés dans les deux quartiers"></svg><div class="ctl"><label for="${u('sl')}">Part de l'effet qui déborde sur B <span id="${u('v')}">0 %</span></label><input type="range" id="${u('sl')}" min="0" max="100" step="5" value="0"></div><div class="kpis"><div class="kpi"><b>${sgn(E)}</b>vrai effet dans A</div><div class="kpi"><b id="${u('e')}"></b>effet estimé A − B</div></div><svg class="h110" id="${u('h')}" role="img" aria-label="Effet estimé selon le débordement"></svg></div><div class="qcol"></div></div>`,
+    init() { g('sl').oninput = draw; g('sl').onchange = () => { const v = +g('sl').value; if (!pts.includes(v)) pts.push(v); draw(); }; }, draw
+  };
+};
+
+/* --- DiD 2×2 : calcul et erreurs typiques générés à partir des données --- */
+DEFAUTS.did_2x2 = { groupes: ['Département A', 'Département B'], periodes: ['2022 (avant)', '2024 (après)'], valeurs: [[420, 360], [380, 350]] };
+VERIF.did_2x2 = p => {
+  if (!(Array.isArray(p.groupes) && p.groupes.length === 2)) return '"groupes" doit contenir 2 noms (traité puis contrôle).';
+  if (!(Array.isArray(p.periodes) && p.periodes.length === 2)) return '"periodes" doit contenir 2 libellés (avant puis après).';
+  if (!(Array.isArray(p.valeurs) && p.valeurs.length === 2 && p.valeurs.every(r => isNums(r, 2)))) return '"valeurs" doit être [[traité avant, traité après], [contrôle avant, contrôle après]].';
+  return null;
+};
+SIMS.did_2x2 = (p, ex) => {
+  const { u, g } = mk(ex), [A, B] = p.groupes, [[a0, a1], [b0, b1]] = p.valeurs, unite = p.unite || '';
+  const evA = a1 - a0, evB = b1 - b0, did = evA - evB, cf = a0 + evB, cfLab = p.contrefactuel || `${A} sans la politique`;
+  let ok = false;
+  const q = { type: 'numerique', enonce: p.enonce || 'Estimation de l\'effet par doubles différences ?', unite, reponse: did, etiquette: 'calcul DiD',
+    retour_correct: `(${num(a1)} − ${num(a0)}) − (${num(b1)} − ${num(b0)}) = ${num(evA)} − ${evB < 0 ? '(' + num(evB) + ')' : num(evB)} = ${num(did)}. Le trait en tirets montre le contrefactuel : ${cfLab}.`,
+    erreurs: [
+      { valeur: -did, retour: `Bonne quantité, mauvais signe : la politique fait ${did < 0 ? 'baisser' : 'monter'} l'indicateur.` },
+      { valeur: evA, retour: `C'est l'évolution observée pour ${A} seulement. Une partie de cette évolution aurait eu lieu sans la politique : retirez celle observée pour ${B}.` },
+      { valeur: a1 - b1, retour: 'C\'est l\'écart entre les deux groupes après. Il mélange l\'effet et la différence de niveau qui existait déjà avant.' },
+      { valeur: evA + evB, retour: 'Vous avez additionné les deux évolutions au lieu de les soustraire.' }
+    ].filter(e => !near(e.valeur, did)),
+    retour_defaut: `Calculez l'évolution pour ${A}, puis pour ${B}, puis la différence entre les deux.` };
+  function draw() {
+    const yd = domain([a0, a1, b0, b1, cf]), f = plot(g('s'), { xd: [-0.25, 1.15], yd, xt: [0, 1], xf: x => p.periodes[x], yt: ticks(yd[0], yd[1]), yf: y => num(y), m: { r: 130 }, yl: p.axe_y || unite, xl: p.axe_x || '' });
+    let s = f.s;
+    const hiA = a1 >= b1;
+    [[A, a0, a1, 'T', hiA], [B, b0, b1, 'C', !hiA]].forEach(([nm, y0, y1, c, hi]) => {
+      s += L(f.sx(0), f.sy(y0), f.sx(1), f.sy(y1), `stroke:${COL[c]};stroke-width:2.5`) + C(f.sx(0), f.sy(y0), 6, `fill:${COL[c]};stroke:var(--card);stroke-width:2`) + C(f.sx(1), f.sy(y1), 6, `fill:${COL[c]};stroke:var(--card);stroke-width:2`) + T(f.sx(1) + 10, f.sy(y1) + (hi ? -6 : 14), nm, `fill:${COL[c]};font-weight:600`);
+    });
+    if (ok) s += L(f.sx(0), f.sy(a0), f.sx(1), f.sy(cf), 'stroke:var(--t);stroke-width:2;stroke-dasharray:6 5') + C(f.sx(1), f.sy(cf), 5, 'fill:var(--card);stroke:var(--t);stroke-width:2') + T(f.sx(1) + 10, f.sy(cf) + 4, cfLab, 'fill:var(--t)') + arrow(f.sx(1) - 12, f.sy(cf), f.sx(1) - 12, f.sy(a1) + (a1 < cf ? -6 : 6), 'var(--ink)', 2.5) + T(f.sx(1) - 18, (f.sy(cf) + f.sy(a1)) / 2 + 4, sgn(did), 'fill:var(--ink);font-weight:800', 'end');
+    g('s').innerHTML = s;
+  }
+  return {
+    body: `<div class="grid"><div><svg class="h260" id="${u('s')}" role="img" aria-label="Les deux groupes avant et après"></svg>${tableHTML(['', ...p.periodes], [[A, num(a0), num(a1)], [B, num(b0), num(b1)]])}</div><div class="qcol"></div></div>`,
+    init() { numq(ex, addHost(ex), q, () => { ok = true; draw(); }); }, draw
+  };
+};
+
+/* --- formule DiD à assembler sur un graphique --- */
+DEFAUTS.did_formule = { points: { P1: { groupe: 'T', periode: 0, valeur: 52 }, P2: { groupe: 'C', periode: 0, valeur: 45 }, P3: { groupe: 'T', periode: 1, valeur: 40 }, P4: { groupe: 'C', periode: 1, valeur: 41 } }, unite: 'points' };
+VERIF.did_formule = p => {
+  const P = pointsObj(p.points); if (!P || typeof P !== 'object') return '"points" manquant.';
+  const v = Object.values(P), combos = ['T0', 'T1', 'C0', 'C1'];
+  if (v.length !== 4 || !combos.every(c => v.filter(q => q.groupe + q.periode === c).length === 1) || !v.every(q => typeof q.valeur === 'number')) return '"points" doit contenir 4 points, un par combinaison groupe (T ou C) × période (0 ou 1), chacun avec une "valeur" numérique.';
+  return null;
+};
+function pointsObj(P) { return Array.isArray(P) ? Object.fromEntries(P.map((q, i) => [q.nom || 'P' + (i + 1), q])) : P; }
+SIMS.did_formule = (p, ex) => {
+  const { u, g } = mk(ex), P = pointsObj(p.points), keys = Object.keys(P), unite = p.unite || 'points', per = p.periodes || ['avant', 'après'];
+  const find = (gr, pe) => keys.find(k => P[k].groupe === gr && P[k].periode === pe);
+  const T0 = find('T', 0), T1 = find('T', 1), C0 = find('C', 0), C1 = find('C', 1);
+  const GOOD = [[T1, T0, C1, C0].join(','), [T1, C1, T0, C0].join(',')], cf = P[T0].valeur + P[C1].valeur - P[C0].valeur;
+  let slots = [null, null, null, null], last = null; const hist = [];
+  const desc = (a, b) => { const A = P[a], B = P[b], gr = A.groupe === 'T' ? 'des traités' : 'des contrôles'; if (A.groupe === B.groupe) return A.periode > B.periode ? `l'évolution ${gr}` : `l'évolution ${gr} à l'envers`; if (A.periode === B.periode) return `l'écart entre groupes ${A.periode ? 'après' : 'avant'}`; return 'un mélange de groupe et de période'; };
+  const render = () => {
+    g('t').innerHTML = keys.map(k => `<button class="chip ${P[k].groupe}${slots.includes(k) ? ' used' : ''}" data-k="${k}">${k}</button>`).join('');
+    $$('.slot', g('f')).forEach(b => { const k = slots[+b.dataset.i]; b.className = 'slot' + (k ? ' full' : ''); b.textContent = k || ''; });
+    g('ok').disabled = slots.includes(null); draw();
+  };
+  function draw() {
+    const yd = domain([...keys.map(k => P[k].valeur), cf]), f = plot(g('s'), { xd: [-0.3, 1.3], yd, xt: [0, 1], xf: x => per[x], yt: ticks(yd[0], yd[1]), yf: y => num(y), m: { r: 30 }, yl: p.axe_y || unite, xl: p.axe_x || '' });
+    let s = f.s + L(f.sx(0), f.sy(P[T0].valeur), f.sx(1), f.sy(P[T1].valeur), 'stroke:var(--t);stroke-width:2;opacity:.5') + L(f.sx(0), f.sy(P[C0].valeur), f.sx(1), f.sy(P[C1].valeur), 'stroke:var(--c);stroke-width:2;opacity:.5');
+    if (last && last.ok) s += L(f.sx(0), f.sy(P[T0].valeur), f.sx(1), f.sy(cf), 'stroke:var(--t);stroke-width:2;stroke-dasharray:6 5') + C(f.sx(1), f.sy(cf), 5, 'fill:var(--card);stroke:var(--t);stroke-width:2') + arrow(f.sx(1) + 14, f.sy(cf), f.sx(1) + 14, f.sy(P[T1].valeur) + (P[T1].valeur < cf ? -6 : 6), 'var(--ink)');
+    else if (last) { const ar = (a, b, col, dx) => arrow(f.sx(P[b].periode) + dx, f.sy(P[b].valeur), f.sx(P[a].periode) + dx, f.sy(P[a].valeur), col); s += ar(last.s[0], last.s[1], 'var(--ink)', -10) + ar(last.s[2], last.s[3], 'var(--mut)', 10); }
+    keys.forEach(k => { const q = P[k]; s += C(f.sx(q.periode), f.sy(q.valeur), 7, `fill:${COL[q.groupe]};stroke:var(--card);stroke-width:2`) + T(f.sx(q.periode) + (q.periode ? 12 : -12), f.sy(q.valeur) + (q.groupe === 'T' ? -8 : 16), `${k} (${num(q.valeur)})`, 'fill:var(--ink);font-weight:600', q.periode ? 'start' : 'end'); });
+    g('s').innerHTML = s;
+  }
+  return {
+    body: `<div class="grid"><div><div class="legend"><span><i style="background:var(--t)"></i>traités</span><span><i style="background:var(--c)"></i>contrôles</span></div><svg class="h260" id="${u('s')}" role="img" aria-label="Quatre points, deux groupes, deux périodes"></svg></div><div><div class="row" id="${u('t')}"></div><div class="formula" id="${u('f')}">( <button class="slot" data-i="0"></button> − <button class="slot" data-i="1"></button> ) − ( <button class="slot" data-i="2"></button> − <button class="slot" data-i="3"></button> )</div><div class="row"><button id="${u('ok')}" disabled>Vérifier</button><button class="ghost" id="${u('clr')}">Vider</button></div><div class="fb" id="${u('fb')}"></div><p class="hist" id="${u('h')}"></p><div class="qcol"></div></div></div>`,
+    init() {
+      g('t').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c && !slots.includes(c.dataset.k)) { const i = slots.indexOf(null); if (i >= 0) slots[i] = c.dataset.k; render(); } });
+      g('f').addEventListener('click', e => { const s = e.target.closest('.slot'); if (s) { slots[+s.dataset.i] = null; render(); } });
+      g('clr').onclick = () => { slots = [null, null, null, null]; last = null; render(); };
+      g('ok').onclick = () => {
+        const s = slots, V = k => P[k].valeur, v = V(s[0]) - V(s[1]) - (V(s[2]) - V(s[3])), ok = GOOD.includes(s.join(','));
+        last = { s: s.slice(), ok }; hist.push(`${ok ? '✓' : '✗'} (${s[0]} − ${s[1]}) − (${s[2]} − ${s[3]}) = ${sgn(v)}`);
+        feedback(g('fb'), ok, ok ? `Effet estimé ${sgn(v)} ${unite} : l'évolution des traités (${sgn(V(T1) - V(T0))}) moins celle des contrôles (${sgn(V(C1) - V(C0))}).` : `Vous calculez ${desc(s[0], s[1])} moins ${desc(s[2], s[3])}, soit ${sgn(v)}. Les flèches montrent ces deux différences.`);
+        g('h').innerHTML = hist.join('<br>');
+        log(ex, 'formule DiD sur graphique', `(${s[0]} − ${s[1]}) − (${s[2]} − ${s[3]})`, `(${T1} − ${T0}) − (${C1} − ${C0})`, ok);
+        draw();
+      };
+      render();
+    }, draw
+  };
+};
+
+/* --- tendances parallèles (scénario fixe : 4 mini-graphiques) --- */
+SIMS.tendances_paralleles = (p, ex) => {
+  const { u, g } = mk(ex), hist = [];
+  const TYPES_G = {
+    par: 'Avant la réforme, les deux courbes évoluent de la même façon, puis s\'écartent : c\'est le cas crédible.',
+    conv: 'Les courbes se rapprochent déjà avant la réforme : l\'écart après peut prolonger cette tendance.',
+    div: 'Les courbes s\'éloignent déjà avant la réforme : le contrôle ne dit pas ce que serait devenu le traité.',
+    ant: 'Le traité décroche juste avant la réforme : anticipation ou autre choc, la comparaison est polluée.'
+  };
+  let set = [], pick = null;
+  const gen = () => {
+    set = shuffle(Object.keys(TYPES_G)).map(type => {
+      const yrs = [0, 1, 2, 3, 4, 5, 6, 7], c = yrs.map(t => 20 + 1.0 * t + rnd() * 0.5);
+      const tr = yrs.map(t => { let y = 26 + 1.0 * t + rnd() * 0.5; if (type === 'conv') y -= 0.9 * t - 3; if (type === 'div') y += 0.9 * t - 3; if (type === 'ant' && t >= 3) y -= 3; if (t >= 4) y -= 4; return y; });
+      return { type, c, tr };
+    });
+    pick = null; draw(); g('fb').classList.remove('on');
+  };
+  function draw() {
+    if (!set.length) return;
+    g('g').innerHTML = set.map((x, i) => `<button class="mini${pick === i ? ' pick' : ''}" data-i="${i}"><b>${'ABCD'[i]}</b><svg class="h110" data-i="${i}"></svg></button>`).join('');
+    $$('svg', g('g')).forEach(svg => {
+      const x = set[+svg.dataset.i], f = plot(svg, { xd: [0, 7], yd: [15, 36], m: { l: 6, r: 6, t: 6, b: 6 } });
+      svg.innerHTML = L(f.sx(3.5), 4, f.sx(3.5), f.H - 4, 'stroke:var(--mut);stroke-dasharray:3 3') + T(f.sx(3.5) + 4, 14, 'réforme') + T(f.W - 8, f.H - 8, 'temps →', '', 'end') + PL(x.c.map((y, t) => [f.sx(t), f.sy(y)]), 'stroke:var(--c);stroke-width:2') + PL(x.tr.map((y, t) => [f.sx(t), f.sy(y)]), 'stroke:var(--t);stroke-width:2');
+    });
+  }
+  return {
+    body: `<div class="grid"><div><div class="minis" id="${u('g')}"></div><div class="row" style="margin-top:8px"><button class="ghost" id="${u('new')}">Nouvelle série</button></div><div class="fb" id="${u('fb')}"></div><p class="hist" id="${u('h')}"></p></div><div class="qcol"></div></div>`,
+    init() {
+      g('g').addEventListener('click', e => {
+        const b = e.target.closest('.mini'); if (!b) return;
+        pick = +b.dataset.i; const x = set[pick], ok = x.type === 'par';
+        hist.push(ok ? '✓' : '✗'); draw();
+        feedback(g('fb'), ok, TYPES_G[x.type] + (ok ? '' : ` La bonne réponse était ${'ABCD'[set.findIndex(y => y.type === 'par')]}.`));
+        g('h').textContent = 'Vos choix : ' + hist.join(' ') + ` (${hist.filter(h => h === '✓').length}/${hist.length})`;
+        log(ex, 'graphe crédible (série ' + hist.length + ')', 'ABCD'[pick] + ' : ' + x.type, 'tendances parallèles', ok);
+      });
+      g('new').onclick = gen;
+      gen();
+    }, draw
+  };
+};
+
+/* --- anticipation (scénario fixe : annonce 6 mois avant ; effet réglable) --- */
+DEFAUTS.anticipation = { effet: 8 };
+VERIF.anticipation = p => typeof p.effet === 'number' && p.effet >= 1 && p.effet <= 15 ? null : '"effet" doit être un nombre entre 1 et 15 (consultations par mois).';
+SIMS.anticipation = (p, ex) => {
+  const { u, g } = mk(ex), E = p.effet, R = mulberry(p.graine ?? 2026), rn = () => gauss(R);
+  const M = Array.from({ length: 24 }, (_, i) => i - 12), noise = M.map(() => [rn() * 1.2, rn() * 1.2]);
+  function draw() {
+    const a = +g('a').value;
+    g('v').textContent = a + ' par mois';
+    const c = M.map((m, i) => 100 + 0.3 * m + noise[i][0]), t = M.map((m, i) => 110 + 0.3 * m + noise[i][1] - (m >= -6 && m < 0 ? a : 0) + (m >= 0 ? E : 0));
+    const avg = (arr, lo, hi) => mean(arr.filter((_, i) => M[i] >= lo && M[i] < hi));
+    const d1 = (avg(t, 0, 12) - avg(t, -6, 0)) - (avg(c, 0, 12) - avg(c, -6, 0)), d2 = (avg(t, 0, 12) - avg(t, -12, -6)) - (avg(c, 0, 12) - avg(c, -12, -6));
+    g('d1').textContent = fmt(d1); g('d2').textContent = fmt(d2);
+    const f = plot(g('s'), { xd: [-12, 11], yd: [85, 115 + E], xt: [-12, -6, 0, 6], xf: x => x ? (x > 0 ? '+' : '−') + Math.abs(x) + ' mois' : 'réforme', yt: ticks(85, 115 + E), yl: p.axe_y || 'consultations par mois', xl: p.axe_x || 'mois avant / après la réforme' });
+    let s = f.s + `<rect x="${f.sx(-6)}" y="${f.m.t}" width="${f.sx(0) - f.sx(-6)}" height="${f.H - f.m.t - f.m.b}" style="fill:var(--ko);opacity:.1"/>` + T(f.sx(-6) + 4, f.m.t + 12, 'annonce') + L(f.sx(-0.5), f.m.t, f.sx(-0.5), f.H - f.m.b, 'stroke:var(--mut);stroke-dasharray:3 3');
+    s += PL(M.map((m, i) => [f.sx(m), f.sy(c[i])]), 'stroke:var(--c);stroke-width:2') + PL(M.map((m, i) => [f.sx(m), f.sy(t[i])]), 'stroke:var(--t);stroke-width:2');
+    s += T(f.sx(11), f.sy(t[23]) - 8, 'région réformée', 'fill:var(--t);font-weight:600', 'end') + T(f.sx(11), f.sy(c[23]) + 16, 'contrôle', 'fill:var(--c);font-weight:600', 'end');
+    g('s').innerHTML = s;
+  }
+  return {
+    body: `<div class="grid"><div><svg class="h260" id="${u('s')}" role="img" aria-label="Consultations mensuelles autour de la réforme"></svg><div class="ctl"><label for="${u('a')}">Soins reportés après l'annonce <span id="${u('v')}">0 par mois</span></label><input type="range" id="${u('a')}" min="0" max="12" step="1" value="0"></div><div class="kpis"><div class="kpi"><b>${sgn(E)}</b>vrai effet</div><div class="kpi"><b id="${u('d1')}"></b>DiD, « avant » = 6 mois juste avant la réforme</div><div class="kpi"><b id="${u('d2')}"></b>DiD, « avant » = avant l'annonce</div></div></div><div class="qcol"></div></div>`,
+    init() { g('a').oninput = draw; }, draw
+  };
+};
+
+/* --- régression sur discontinuité (scénario fixe : vaccination zona, seuil 65 ans) --- */
+SIMS.rdd = (p, ex) => {
+  const { u, g } = mk(ex), R = mulberry(p.graine ?? 2026), rn = () => gauss(R), pts = [];
+  const AG = Array.from({ length: 41 }, (_, i) => 55 + i * 0.5), VY = AG.map(a => 30 + 1.2 * (a - 55) + 0.06 * (a - 55) ** 2 + (a >= 65 ? 15 : 0) + 2.2 * rn());
+  let fl, fr;
+  const jump = h => {
+    const L1 = AG.map((a, i) => [a, VY[i]]).filter(([a]) => a < 65 && a >= 65 - h), R1 = AG.map((a, i) => [a, VY[i]]).filter(([a]) => a >= 65 && a < 65 + h);
+    fl = fit(L1.map(q => q[0]), L1.map(q => q[1])); fr = fit(R1.map(q => q[0]), R1.map(q => q[1])); return (fr.i + fr.s * 65) - (fl.i + fl.s * 65);
+  };
+  function draw() {
+    const h = +g('h').value, j = jump(h);
+    g('v').textContent = '± ' + nb(h) + ' ans'; g('j').textContent = fmt(j);
+    const f = plot(g('s'), { xd: [54.5, 75.5], yd: [20, 90], xt: [55, 60, 65, 70, 75], yt: [20, 40, 60, 80], yl: '% vaccinés', xl: 'âge' });
+    let s = f.s + L(f.sx(65), f.m.t, f.sx(65), f.H - f.m.b, 'stroke:var(--mut);stroke-dasharray:3 3');
+    AG.forEach((a, i) => { const inw = a >= 65 - h && a < 65 + h; s += C(f.sx(a), f.sy(VY[i]), 4, inw ? `fill:${a >= 65 ? 'var(--t)' : 'var(--c)'}` : 'fill:none;stroke:var(--mut)'); });
+    const seg = (fi, x1, x2, col) => L(f.sx(x1), f.sy(fi.i + fi.s * x1), f.sx(x2), f.sy(fi.i + fi.s * x2), `stroke:${col};stroke-width:3`);
+    s += seg(fl, 65 - h, 65, 'var(--c)') + seg(fr, 65, Math.min(75, 65 + h - 0.5), 'var(--t)');
+    s += arrow(f.sx(65) + 8, f.sy(fl.i + fl.s * 65), f.sx(65) + 8, f.sy(fr.i + fr.s * 65), 'var(--ink)', 2);
+    g('s').innerHTML = s;
+    const k = plot(g('hs'), { xd: [1, 10.5], yd: [5, 30], xt: [2, 4, 6, 8, 10], yt: [10, 20, 30], xf: x => '±' + x, m: { t: 8, b: 24 }, yl: 'saut' });
+    let t = k.s; pts.forEach(q => { t += C(k.sx(q.h), k.sy(Math.max(5, Math.min(30, q.j))), 4.5, 'fill:var(--ink)'); });
+    if (!pts.length) t += T(k.W / 2, k.H / 2, 'Chaque fenêtre essayée laisse un point', '', 'middle');
+    g('hs').innerHTML = t;
+  }
+  return {
+    body: `<div class="grid"><div><svg class="h260" id="${u('s')}" role="img" aria-label="Taux de vaccination selon l'âge, seuil à 65 ans"></svg><div class="ctl"><label for="${u('h')}">Fenêtre autour de 65 ans <span id="${u('v')}"></span></label><input type="range" id="${u('h')}" min="1.5" max="10" step="0.5" value="10"></div><div class="kpis"><div class="kpi"><b id="${u('j')}"></b>saut estimé au seuil (points)</div></div><svg class="h110" id="${u('hs')}" role="img" aria-label="Saut estimé selon la fenêtre"></svg></div><div class="qcol"></div></div>`,
+    init() { g('h').oninput = draw; g('h').onchange = () => { const h = +g('h').value; if (!pts.some(q => q.h === h)) pts.push({ h, j: jump(h) }); draw(); }; }, draw
+  };
+};
+
+/* --- contrôle synthétique (scénario fixe : tabac, 4 régions donneuses, réforme 2010) --- */
+SIMS.controle_synthetique = (p, ex) => {
+  const { u, g } = mk(ex), R = mulberry(p.graine ?? 2026), rn = () => gauss(R);
+  const YR = Array.from({ length: 17 }, (_, i) => 2000 + i), wig = YR.map(() => [rn(), rn(), rn(), rn()].map(x => x * 0.8));
+  const DON = [t => 120 - 1.0 * t, t => 100 - 2.0 * t, t => 90 + 0.5 * t, t => 140 - 3.0 * t].map((f, k) => YR.map((y, i) => f(y - 2000) + wig[i][k]));
+  const TRT = YR.map((y, i) => 0.6 * DON[1][i] + 0.4 * DON[3][i] + rn() * 0.4 - (y >= 2010 ? (y - 2009) * 1.5 : 0));
+  const NAMES = ['Région 1', 'Région 2', 'Région 3', 'Région 4'];
+  let w = [0.25, 0.25, 0.25, 0.25], won = false; const hist = [];
+  const syn = () => { const s = w.reduce((a, b) => a + b, 0) || 1; return YR.map((_, i) => w.reduce((a, x, k) => a + x * DON[k][i], 0) / s); };
+  const rmse = () => { const sy = syn(); return Math.sqrt(mean(YR.map((y, i) => y < 2010 ? (TRT[i] - sy[i]) ** 2 : null).filter(v => v !== null))); };
+  const commit = () => { const r = rmse(); hist.push(r); draw(); if (r < 1 && !won) { won = true; feedback(g('fb'), true, '<b>Défi réussi.</b> Le synthétique colle à la région avant 2010 : l\'écart après 2010 devient une estimation crédible de l\'effet.'); log(ex, 'défi RMSE < 1', w.map(x => nb(x, 2)).join(' / '), 'environ 0 / 0,6 / 0 / 0,4', true); } };
+  function draw() {
+    const sy = syn(), s0 = w.reduce((a, b) => a + b, 0) || 1;
+    w.forEach((x, k) => g('v' + k).textContent = nb(x / s0 * 100, 0) + ' %');
+    g('r').textContent = nb(rmse(), 2);
+    g('e').textContent = fmt(mean(YR.map((y, i) => y >= 2010 ? TRT[i] - sy[i] : null).filter(v => v !== null)));
+    const f = plot(g('s'), { xd: [2000, 2016], yd: [40, 145], xt: [2000, 2005, 2010, 2015], yt: [50, 75, 100, 125], yl: p.axe_y || 'paquets vendus par habitant', xl: p.axe_x || 'année' });
+    let s = f.s + L(f.sx(2009.5), f.m.t, f.sx(2009.5), f.H - f.m.b, 'stroke:var(--mut);stroke-dasharray:3 3');
+    DON.forEach(d => { s += PL(YR.map((y, i) => [f.sx(y), f.sy(d[i])]), 'stroke:var(--mut);stroke-width:1.5;opacity:.45'); });
+    s += PL(YR.map((y, i) => [f.sx(y), f.sy(sy[i])]), 'stroke:var(--ink);stroke-width:2.5;stroke-dasharray:7 5') + PL(YR.map((y, i) => [f.sx(y), f.sy(TRT[i])]), 'stroke:var(--t);stroke-width:3');
+    g('s').innerHTML = s;
+    const n = Math.max(10, hist.length), k = plot(g('h'), { xd: [0, n], yd: [0, 8], yt: [0, 1, 4, 8], m: { t: 8, b: 10 }, yl: 'erreur avant 2010 (RMSE), un point par réglage' });
+    let t = k.s + L(k.m.l, k.sy(1), k.W - k.m.r, k.sy(1), 'stroke:var(--ok);stroke-width:2;stroke-dasharray:4 3');
+    hist.forEach((r, i) => { t += C(k.sx(i + 0.5), k.sy(Math.min(8, r)), 4, r < 1 ? 'fill:var(--ok)' : 'fill:var(--ink)'); });
+    g('h').innerHTML = t;
+  }
+  return {
+    body: `<div class="grid"><div><div class="legend"><span><i style="background:var(--t)"></i>région traitée</span><span>tirets : synthétique</span><span>gris : régions donneuses</span></div><svg class="h260" id="${u('s')}" role="img" aria-label="Consommation de tabac, région traitée et synthétique"></svg><div class="kpis"><div class="kpi"><b id="${u('r')}"></b>erreur avant 2010 (RMSE)</div><div class="kpi"><b id="${u('e')}"></b>effet moyen 2010 à 2016</div></div><svg class="h110" id="${u('h')}" role="img" aria-label="Historique des erreurs"></svg></div><div><div class="ctls" id="${u('w')}">${NAMES.map((nm, k) => `<div class="ctl"><label for="${u('w' + k)}">${nm} <span id="${u('v' + k)}"></span></label><input type="range" id="${u('w' + k)}" min="0" max="1" step="0.05" value="0.25" data-k="${k}"></div>`).join('')}</div><button class="ghost" id="${u('eq')}">Moyenne simple des 4</button><div class="fb" id="${u('fb')}"></div><div class="qcol"></div></div></div>`,
+    init() {
+      $$('input', g('w')).forEach(i => { i.oninput = () => { w[+i.dataset.k] = +i.value; draw(); }; i.onchange = commit; });
+      g('eq').onclick = () => { w = [0.25, 0.25, 0.25, 0.25]; $$('input', g('w')).forEach(i => i.value = 0.25); commit(); };
+    }, draw
+  };
+};
+
+/* =====================================================================
+   VALIDATION DU JSON
+   ===================================================================== */
+function valider(data) {
+  const err = [];
+  if (!data || !Array.isArray(data.exercices) || !data.exercices.length) return ['Le fichier doit contenir une liste "exercices" non vide.'];
+  data.exercices.forEach((d, i) => {
+    const w = m => err.push(`Exercice ${i + 1}${d && d.titre ? ` (« ${strip(d.titre)} »)` : ''} : ${m}`);
+    if (!d || typeof d !== 'object') return w('ce n\'est pas un objet.');
+    if (!d.titre) w('champ "titre" manquant.');
+    const qs = d.questions || [];
+    if (!Array.isArray(qs)) w('"questions" doit être une liste.');
+    if (d.type === 'questions') { if (!qs.length) w('le type "questions" demande au moins une question.'); if (d.tableau && !(Array.isArray(d.tableau.entetes) && Array.isArray(d.tableau.lignes))) w('"tableau" doit avoir "entetes" et "lignes".'); }
+    else if (d.type === 'ordre') {
+      if (!Array.isArray(d.elements) || d.elements.length < 2) w('"elements" doit contenir au moins 2 éléments, dans le bon ordre.');
+      else if (new Set(d.elements).size !== d.elements.length) w('les "elements" doivent être tous différents.');
+      else if (d.ordre_affiche && (d.ordre_affiche.length !== d.elements.length || d.ordre_affiche.some(x => !d.elements.includes(x)))) w('"ordre_affiche" doit contenir exactement les mêmes éléments que "elements".');
+    }
+    else if (d.type === 'classement') {
+      if (!Array.isArray(d.categories) || d.categories.length < 2) w('"categories" doit contenir au moins 2 catégories {"id", "libelle"}.');
+      else if (!Array.isArray(d.items) || !d.items.length) w('"items" manquant.');
+      else d.items.forEach((it, k) => { if (!d.categories.some(c => c.id === it.categorie)) w(`item ${k + 1} : "categorie" doit être l'un des id : ${d.categories.map(c => c.id).join(', ')}.`); });
+    }
+    else if (d.type === 'simulation') {
+      if (!SIMS[d.simulation]) w(`simulation inconnue "${d.simulation}". Valeurs possibles : ${Object.keys(SIMS).join(', ')}.`);
+      else if (VERIF[d.simulation]) { const m = VERIF[d.simulation](Object.assign({}, DEFAUTS[d.simulation], d.parametres)); if (m) w('paramètres : ' + m); }
+    }
+    else w(`type inconnu "${d.type}". Valeurs possibles : questions, ordre, classement, simulation.`);
+    if (Array.isArray(qs)) qs.forEach((q, k) => {
+      const v = m => w(`question ${k + 1} : ${m}`);
+      if (!q || typeof q !== 'object') return v('ce n\'est pas un objet.');
+      if (!q.enonce) v('"enonce" manquant.');
+      if (q.type === 'qcm') {
+        if (!Array.isArray(q.options) || q.options.length < 2) v('il faut au moins 2 options.');
+        else if (q.options.filter(o => o.correct === true).length !== 1) v('il faut exactement une option avec "correct": true.');
+      } else if (q.type === 'numerique') {
+        if (typeof q.reponse !== 'number') v('"reponse" doit être un nombre.');
+        (q.erreurs || []).forEach(e => { if (typeof e.valeur !== 'number') v('chaque élément de "erreurs" doit avoir une "valeur" numérique.'); });
+      } else v(`type de question inconnu "${q.type}" (qcm ou numerique).`);
+    });
+  });
+  return err;
+}
+
+/* =====================================================================
+   MONTAGE
+   ===================================================================== */
+function mount(data) {
+  EX = []; cur = 0; $('#log').innerHTML = ''; $('#score').textContent = '';
+  document.title = strip(data.titre || 'Exercices interactifs');
+  $('#titre').innerHTML = data.titre || 'Exercices interactifs';
+  $('#soustitre').innerHTML = data.sous_titre || '';
+  data.exercices.forEach((d, i) => {
+    const ex = { n: i + 1, id: 'ex' + (i + 1), tries: 0, first: null, done: false, d, init() {}, draw() {} };
+    try {
+      const part = d.type === 'simulation' ? SIMS[d.simulation](Object.assign({}, DEFAUTS[d.simulation], d.parametres), ex) : TYPES[d.type](d, ex);
+      Object.assign(ex, part);
+    } catch (e) { ex.body = `<p class="err">Cet exercice n'a pas pu être construit : ${e.message}</p>`; }
+    EX.push(ex);
+  });
+  $('#stage').innerHTML = EX.map(e => `<article class="ex" id="${e.id}"><p class="kicker">Exercice ${e.n} sur ${EX.length}${e.d.notion ? ' · ' + e.d.notion : ''}</p><h2>${e.d.titre}</h2>${e.d.contexte ? `<p>${e.d.contexte}</p>` : ''}${e.body}<div class="foot"><button class="ghost" data-go="${e.n - 2}" ${e.n === 1 ? 'disabled' : ''}>Précédent</button><button data-go="${e.n}" ${e.n === EX.length ? 'disabled' : ''}>Suivant</button></div></article>`).join('');
+  EX.forEach(e => {
+    e.el = $('#' + e.id);
+    qSousGraphique(e.el);
+    try {
+      e.init();
+      if (e.el.querySelector('.qcol')) (e.d.questions || []).forEach((q, k) => renderQ(e, addHost(e), q, `${e.id}-q${k}`));
+    } catch (err) { e.el.insertAdjacentHTML('beforeend', `<p class="err">Erreur : ${err.message}</p>`); }
+  });
+  const m0 = location.hash.match(/^#ex(\d+)$/); show(m0 ? +m0[1] - 1 : 0);
+}
+/* Questions sous le graphique : la colonne .qcol est sortie de la grille et placée en dessous.
+   Si la grille n'a plus qu'une colonne utile, elle passe en pleine largeur. */
+function qSousGraphique(el) {
+  el.querySelectorAll('.grid .qcol').forEach(q => {
+    const grid = q.closest('.grid'), parent = q.parentElement;
+    grid.after(q);
+    if (parent !== grid && !parent.children.length && !parent.textContent.trim()) parent.remove();
+    if (grid.children.length < 2) grid.classList.add('one');
+  });
+}
+function renderNav() {
+  $('#nav').innerHTML = EX.map((e, i) => `<button class="${i === cur ? 'cur ' : ''}${e.done ? 'done' : e.tries ? 'tried' : ''}" data-go="${i}" aria-label="Exercice ${e.n} : ${strip(e.d.titre)}" title="${strip(e.d.titre).replace(/"/g, '&quot;')}">${e.n}</button>`).join('');
+}
+function show(i) {
+  cur = Math.max(0, Math.min(EX.length - 1, i));
+  EX.forEach((e, k) => e.el.classList.toggle('on', k === cur));
+  renderNav();
+  try { EX[cur].draw(); } catch (e) { console.error(e); }
+  if (location.hash !== '#ex' + (cur + 1)) history.replaceState(null, '', '#ex' + (cur + 1));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) { show(+b.dataset.go); if (b.closest('.foot')) $('#nav').scrollIntoView({ behavior: 'smooth' }); } });
+window.addEventListener('hashchange', () => { const m = location.hash.match(/^#ex(\d+)$/); if (m) show(+m[1] - 1); });
+new ResizeObserver(() => { if (EX[cur]) try { EX[cur].draw(); } catch (e) {} }).observe($('#stage'));
+
+$('#fin').addEventListener('click', () => {
+  const sc = EX.filter(e => e.first === true).length, note = Math.round(sc / EX.length * 200) / 10, done = EX.filter(e => e.done).length;
+  $('#score').textContent = `Bonne réponse du premier coup : ${sc}/${EX.length} (${String(note).replace('.', ',')}/20). Exercices réussis au final : ${done}/${EX.length}.` + (SCRIPT_URL ? ' Envoyé.' : ' Démonstration : rien n\'a été envoyé.');
+  envoyer({ type: 'fin', score: sc, total: EX.length, note });
+});
+
+/* ---------- espace enseignant ---------- */
+let DATA = JSON.parse($('#donnees').textContent);
+const msg = (html, bad) => { $('#prof-msg').innerHTML = bad ? `<div class="err">${html}</div>` : html; };
+function charger(texte) {
+  let data;
+  try { data = JSON.parse(texte.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')); }
+  catch (e) { return msg(`Le texte n'est pas un JSON valide : ${e.message}`, true); }
+  const err = valider(data);
+  if (err.length) return msg(`<b>${err.length} problème(s) à corriger :</b><ul>${err.map(x => `<li>${x}</li>`).join('')}</ul>`, true);
+  DATA = data; history.replaceState(null, '', '#ex1'); mount(DATA);
+  msg(`<span class="ok">✓</span> ${DATA.exercices.length} exercices chargés en aperçu. Téléchargez l'application pour les mettre en ligne.`);
+}
+const telecharger = (nom, contenu, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([contenu], { type })); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+const jsonSur = d => JSON.stringify(d, null, 2).replace(/<\//g, '<\\/').replace(/<!-{2}/g, '<\\u0021--');
+if (location.protocol === 'file:' || /[?&]prof\b/.test(location.search)) $('#prof').hidden = false;
+$('#f-json').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(charger); e.target.value = ''; };
+$('#load-paste').onclick = () => charger($('#paste').value);
+$('#dl-json').onclick = () => telecharger('exercices.json', JSON.stringify(DATA, null, 2), 'application/json');
+$('#dl-html').onclick = () => {
+  const tag = '<scr' + 'ipt type="application/json" id="donnees">', fin = '</scr' + 'ipt>', i0 = SOURCE.indexOf(tag) + tag.length, i1 = SOURCE.indexOf(fin, i0);
+  const html = SOURCE.slice(0, i0) + '\n' + jsonSur(DATA) + '\n' + SOURCE.slice(i1);
+  telecharger('exercices-app.html', html, 'text/html');
+};
+
+const errs = valider(DATA);
+if (errs.length) { $('#stage').innerHTML = `<div class="err"><b>Les exercices intégrés contiennent des erreurs :</b><ul>${errs.map(x => `<li>${x}</li>`).join('')}</ul></div>`; $('#prof').hidden = false; $('#prof').open = true; }
+else mount(DATA);
+}
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), KEY = 'etudiant';
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function entrer(d) {
+  $('#pseudo').value = d.pseudo; $('#nom').value = d.nom; $('#prenom').value = d.prenom;
+  $('#moi').textContent = d.pseudo; document.body.classList.remove('locked');
+}
+try { const d = JSON.parse(sessionStorage.getItem(KEY)); if (d && d.pseudo) entrer(d); } catch (e) {}
+$('#gate-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = { pseudo: $('#g-pseudo').value.trim(), nom: $('#g-nom').value.trim(), prenom: $('#g-prenom').value.trim() };
+  const err = !d.pseudo || !d.nom || !d.prenom ? 'Remplis les trois champs.' :
+    d.pseudo.length < 3 ? 'Ton pseudo doit faire au moins 3 caractères.' :
+    norm(d.pseudo).includes(norm(d.nom)) || norm(d.pseudo).includes(norm(d.prenom)) ? 'Choisis un pseudo qui ne contient ni ton nom ni ton prénom.' : '';
+  $('#g-err').hidden = !err; $('#g-err').textContent = err;
+  if (err) return;
+  sessionStorage.setItem(KEY, JSON.stringify(d)); entrer(d); window.scrollTo(0, 0);
+});
+$('#changer').addEventListener('click', e => { e.preventDefault(); sessionStorage.removeItem(KEY); document.body.classList.add('locked'); });
+}
+</script>
+</body>
+</html>
