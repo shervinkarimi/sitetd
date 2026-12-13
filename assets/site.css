@@ -3,6 +3,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif}
 a{color:var(--t)}
 header.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:18px 24px;border-bottom:1px solid var(--line)}
+.credit-top + header.bar{padding-top:4px}
 .brand{font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;display:inline-flex;gap:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink)}
@@ -27,13 +28,14 @@ label.f input{font:inherit;font-weight:400;padding:8px 12px;min-height:44px;bord
 [hidden]{display:none!important}
 .picto{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--soft);color:var(--t)}
 .tete{display:flex;gap:14px;align-items:center}
-.tag.demo{background:transparent;color:var(--c);border:1px solid var(--c)}
+.tag.demo{background:var(--c);color:#fff;border:1px solid var(--c)}
 .tag.bientot{background:var(--soft);color:var(--mut)}
 .card.off{background:transparent;border:2px dashed var(--line)}
 .card.off h2{color:var(--mut)}.card.off .picto{color:var(--mut)}
 .card.demo{background:light-dark(#e8e4e2,#34302e);border-color:light-dark(#d6d0cd,#4a4441)}
-.card.demo .picto{background:light-dark(#ffffff,#26211f)}
-.card.demo .btn{background:transparent;color:var(--ink);border-color:var(--ink)}
+.card.demo .picto{background:light-dark(#ffffff,#26211f);color:var(--c)}
+.card.demo .btn{background:transparent;color:var(--c);border-color:var(--c)}
+.card:not(.demo) .btn{background:var(--t);border-color:var(--t);color:#fff}
 #matieres{row-gap:20px}
 #matieres .card{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:12px;align-content:start}
 #matieres .card .tag{justify-self:start}
