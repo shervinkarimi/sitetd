@@ -21,7 +21,10 @@
 .compte-menu a,.compte-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;text-decoration:none;text-align:left;cursor:pointer}
 .compte-menu a:hover,.compte-menu button:hover{background:var(--soft)}
 .compte-menu svg{width:18px;height:18px;flex:none;color:var(--mut)}
-.compte-menu .sortir{color:#a11d23}.compte-menu .sortir svg{color:#a11d23}`;
+.compte-menu .sortir{color:#a11d23}.compte-menu .sortir svg{color:#a11d23}
+.conf-sortie{padding:4px 2px;max-width:260px}
+.conf-sortie p{margin:4px 8px 8px;font-size:13.5px;line-height:1.4;color:var(--ink)}
+.compte-menu .annuler{justify-content:flex-start;color:var(--mut)}`;
   document.head.appendChild(css);
   const ic = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const PERSO = ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>');
@@ -57,7 +60,15 @@
     const btn = z.querySelector('.compte-btn'), ul = z.querySelector('.compte-menu');
     const ouvrir = o => { ul.hidden = !o; btn.setAttribute('aria-expanded', o); };
     btn.onclick = e => { e.stopPropagation(); ouvrir(ul.hidden); };
-    z.querySelectorAll('[data-out]').forEach(b => b.onclick = async () => {
+    z.querySelectorAll('[data-out]').forEach(b => b.onclick = async e => {
+      if (b.dataset.out === 'etu' && !b.dataset.ok && window.moduleEnCours && window.moduleEnCours()) {
+        e.stopPropagation();
+        const li = b.closest('li');
+        li.innerHTML = `<div class="conf-sortie"><p>Tes réponses sont gardées sur cet appareil, mais <b>pas encore envoyées</b>. Le chrono continue pendant ton absence.</p><button type="button" class="sortir" data-out="etu" data-ok="1">${I_OUT}Me déconnecter quand même</button><button type="button" class="annuler">Rester sur le module</button></div>`;
+        li.querySelector('.annuler').onclick = ev => { ev.stopPropagation(); maj(); };
+        li.querySelector('[data-ok]').onclick = () => { sessionStorage.removeItem('etudiant'); location.reload(); };
+        return;
+      }
       if (b.dataset.out === 'prof') { localStorage.removeItem('prof'); if (window.SB) { try { await SB.auth.signOut(); } catch (e) {} } }
       else sessionStorage.removeItem('etudiant');
       location.reload();

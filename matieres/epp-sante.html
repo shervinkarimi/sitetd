@@ -274,8 +274,7 @@ body:not(.locked) #gate{display:none}
 <div id="stage"></div>
 <section id="envoi" class="carte-envoi">
   <div><h2 style="margin:0 0 4px">Fin du module</h2>
-  <p id="avancement" style="margin:0"></p>
-  <p class="note" style="margin:6px 0 0">La correction et ta note s'affichent une fois tes réponses envoyées.</p></div>
+  <p id="avancement" style="margin:0"></p></div>
   <button id="env-go">Envoyer toutes mes réponses du module</button>
   <div id="env-warn" class="ind-conf" hidden><p id="env-warn-txt"></p><div class="row"><button id="env-force">Envoyer quand même</button><button class="ghost" id="env-annule">Continuer à répondre</button></div></div>
 </section>
@@ -1020,6 +1019,10 @@ function log(ex, q, rep, bonne, ok) {
   if (RENDU) return;
   const fb = DERNIER_FB; if (!fb) return;
   REPONSES.set(fb, { ex, q, rep, bonne, ok });
+  const h = fb.parentElement, rd = h.querySelector('input[type=radio]:checked'), tx = h.querySelector('input[type=text]');
+  const seg = [...h.querySelectorAll('.seg button')];
+  fb._brut = rd ? { radio: rd.value } : tx ? { texte: tx.value } : seg.length ? { seg: seg.map((x, k) => x.classList.contains('on') ? k : -1).filter(k => k >= 0) } : null;
+  sauver();
   ex.tries = [...REPONSES.values()].filter(r => r.ex === ex).length;
   ex.done = ex.tries >= ex.nq;
   renderNav(); majEnvoi();
@@ -1122,7 +1125,7 @@ TYPES.classement = (d, ex) => {
       g('ok').onclick = () => {
         if (ans.includes(null)) { feedback(g('fb'), false, `Classez les ${IT.length} éléments avant de vérifier.`); return; }
         const k = ans.filter((a, i) => a === IT[i].categorie).length, ok = k === IT.length;
-        hist.push(`${ok ? '✓' : '✗'} ${k}/${IT.length}`); render(true);
+        hist.push(`${ok ? '✓' : '✗'} ${k}/${IT.length}`); render(RENDU);
         feedback(g('fb'), ok, ok ? (d.retour_correct || 'Tout est bien classé.') : (d.retour_incorrect || '{n} sur {total}.').replace('{n}', k).replace('{total}', IT.length));
         g('h').textContent = 'Vos essais : ' + hist.join(' · ');
         log(ex, d.etiquette || 'classement', ans.join(''), IT.map(x => x.categorie).join(''), ok);
@@ -1671,7 +1674,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('.ind-non')) $('.ind-conf', box).hidden = true;
   if (e.target.closest('.ind-oui')) {
     ex.indice = true; $('.ind-conf', box).hidden = true; $('.ind-txt', box).hidden = false;
-    const b = $('.ind-btn', box); b.disabled = true; b.classList.add('utilise'); majBareme();
+    const b = $('.ind-btn', box); b.disabled = true; b.classList.add('utilise'); majBareme(); sauver();
   }
 });
 function majBareme() {
@@ -1724,6 +1727,7 @@ function rendre() {
   $('#resultat').innerHTML = `<p class="kicker" style="margin:0">Résultat</p><div class="bravo"><span class="bravo-emo" aria-hidden="true">${emo}</span><span>${mot}</span></div><div class="note-big"><b>${fr(pts)}</b><span style="font-size:22px;font-weight:700">/ ${N} points</span><span class="status">soit ${fr(sur20)} / 20</span></div>
     <div class="scroll" style="width:100%"><table class="res"><thead><tr><th>Exercice</th><th>Questions</th><th>Points</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
   $('#resultat').hidden = false; renderNav();
+  effacerSauvegarde();
   REPONSES.forEach(r => envoyer({ question: `Ex ${r.ex.n} · ${r.q}`, reponse: r.rep, bonne: r.bonne, correct: r.ok, temps: elapsed() }));
   envoyer({ type: 'fin', score: pts, total: N, note: Math.round(sur20 * 10) / 10 });
   $('#resultat').scrollIntoView({ behavior: 'smooth' });
@@ -1745,14 +1749,16 @@ function initPret() {
   const N = EX.reduce((a, e) => a + (e.nq || 0), 0), min = +(DATA.duree_minutes || 0);
   $('#pret-infos').innerHTML = `<b>${EX.length} exercice${EX.length > 1 ? 's' : ''} · ${N} points${min ? ' · ' + min + ' min' : ''}</b>`;
   document.body.classList.add('attente');
+  setTimeout(() => { if (window.reprise) window.reprise(); });
   const lc = $('#lien-cours'), url = (DATA.lien_cours || '').trim();
   if (url) { lc.href = url; lc.removeAttribute('aria-disabled'); lc.title = 'Ouvre le cours dans un nouvel onglet (le chrono continue)'; lc.onclick = null; }
   else { lc.removeAttribute('href'); lc.setAttribute('aria-disabled', 'true'); lc.title = 'Lien vers le cours bientôt disponible'; lc.onclick = e => e.preventDefault(); }
 }
 let VCHRONO = 'anneau2', DECAL = 0;
-function lancerChrono() {
+function lancerChrono(depart) {
   document.body.classList.remove('attente'); $('#pret').hidden = true;
-  const min = +(DATA.duree_minutes || 0), total = min * 60, debut = Date.now(), el = $('#chrono'), barre = $('#chrono-barre');
+  DEBUT = typeof depart === 'number' ? depart : Date.now(); sauver();
+  const min = +(DATA.duree_minutes || 0), total = min * 60, debut = DEBUT, el = $('#chrono'), barre = $('#chrono-barre');
   const svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex:none"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>';
   if (!min) { el.hidden = true; return; }
   const mmss = x => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
@@ -1778,7 +1784,50 @@ function lancerChrono() {
   tic(); CHRONO = setInterval(tic, 1000);
   show(0); window.scrollTo(0, 0);
 }
-$('#pret-go').addEventListener('click', lancerChrono);
+$('#pret-go').addEventListener('click', () => lancerChrono());
+
+/* ---------- sauvegarde locale : réponses, indices et départ du chrono ---------- */
+let DEBUT = null;
+const cleSauvegarde = () => 'td:' + location.pathname.split('/').pop().replace('.html', '') + ':' + ((document.getElementById('pseudo') || {}).value || 'anonyme');
+const listeFb = () => EX.flatMap(e => $$('.fb', e.el));
+function sauver() {
+  if (RENDU || DEBUT === null) return;
+  const fbs = listeFb(), rep = [];
+  REPONSES.forEach((r, fb) => rep.push({ i: fbs.indexOf(fb), q: r.q, rep: r.rep, bonne: r.bonne, ok: r.ok, c: fb._c, brut: fb._brut || null }));
+  try { localStorage.setItem(cleSauvegarde(), JSON.stringify({ debut: DEBUT, rep, ind: EX.map(e => !!e.indice) })); } catch (e) {}
+}
+function effacerSauvegarde() { try { localStorage.removeItem(cleSauvegarde()); } catch (e) {} }
+function reprise() {
+  if (RENDU || DEBUT !== null) return;
+  let st = null; try { st = JSON.parse(localStorage.getItem(cleSauvegarde())); } catch (e) {}
+  if (!st || typeof st.debut !== 'number') return;
+  const fbs = listeFb();
+  (st.ind || []).forEach((u, k) => {
+    const ex = EX[k]; if (!u || !ex) return;
+    ex.indice = true; const box = ex.el.querySelector('.indice');
+    if (box) { $('.ind-txt', box).hidden = false; const b = $('.ind-btn', box); b.disabled = true; b.classList.add('utilise'); }
+  });
+  DEBUT = st.debut;
+  (st.rep || []).forEach(r => {
+    const fb = fbs[r.i]; if (!fb) return;
+    const host = fb.parentElement, ex = EX.find(e => e.el.contains(fb)), b = r.brut;
+    const btn = boutonsEnr(host)[0];
+    if (b && b.radio != null && btn) { const x = host.querySelector(`input[type=radio][value="${b.radio}"]`); if (x) { x.checked = true; btn.click(); return; } }
+    if (b && b.seg && btn) { b.seg.forEach(k => { const x = host.querySelectorAll('.seg button')[k]; if (x) x.click(); }); boutonsEnr(host)[0].click(); return; }
+    if (b && b.texte != null && btn) { const x = host.querySelector('input[type=text]'); if (x) { x.value = b.texte; btn.click(); return; } }
+    fb._c = r.c || { ok: r.ok, msg: '' }; fb._brut = b;
+    REPONSES.set(fb, { ex, q: r.q, rep: r.rep, bonne: r.bonne, ok: r.ok });
+    marquerEnregistre(host);
+    let chip = host.querySelector('.chip-enr');
+    if (!chip) { chip = document.createElement('span'); chip.className = 'chip-enr'; fb.before(chip); }
+    chip.hidden = false; chip.textContent = 'Enregistré : ' + r.rep;
+  });
+  EX.forEach(e => { e.tries = [...REPONSES.values()].filter(r => r.ex === e).length; e.done = e.tries >= e.nq; });
+  renderNav(); majEnvoi();
+  lancerChrono(st.debut);
+}
+window.reprise = reprise;
+window.moduleEnCours = () => DEBUT !== null && !RENDU;
 
 /* ---------- espace enseignant ---------- */
 let DATA = JSON.parse($('#donnees').textContent);
@@ -1816,6 +1865,7 @@ const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase
 function entrer(d) {
   $('#pseudo').value = d.pseudo; $('#promo').value = d.promo || ''; $('#nom').value = d.nom; $('#prenom').value = d.prenom;
   document.body.classList.remove('locked'); if (window.Compte) Compte.maj();
+  if (window.reprise) window.reprise();
 }
 try { const d = JSON.parse(sessionStorage.getItem(KEY)); if (d && d.pseudo) entrer(d); } catch (e) {}
 document.querySelectorAll('#gate input').forEach(x => x.addEventListener('input', () => x.classList.remove('manque')));
