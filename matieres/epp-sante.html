@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -9,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a49d);--line:light-dark(#ecd5cc,#3a2e29);--card:light-dark(#ffffff,#261d19);--t:light-dark(#0086a3,#1a9aa8);--c:light-dark(#b8124a,#e0457a);--ok:light-dark(#1b7a3a,#5cc47e);--ko:light-dark(#8a5a00,#f0b44c);--soft:light-dark(#fde6de,#33261f)}
+:root{color-scheme:light;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a49d);--line:light-dark(#ecd5cc,#3a2e29);--card:light-dark(#ffffff,#261d19);--t:light-dark(#0086a3,#1a9aa8);--c:light-dark(#b8124a,#e0457a);--ok:light-dark(#1b7a3a,#5cc47e);--ko:light-dark(#8a5a00,#f0b44c);--soft:light-dark(#fde6de,#33261f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
@@ -93,7 +94,102 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 .log td{text-align:left;white-space:nowrap;font-size:13px}
 .err{border:2px solid var(--ko);border-radius:10px;padding:10px 12px;font-size:14px}
 .err li{margin:2px 0}
-.back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none}
+nav button.done{background:var(--t);border-color:var(--t);color:#fff}
+nav button.tried{border-color:var(--t);border-style:dashed}
+.hist,[id$="-h"]{display:none}
+[hidden]{display:none!important}
+body.attente .nav-ligne, body.attente #stage, body.attente #envoi{display:none!important}
+#pret.pret{margin-top:18px;border-color:var(--t);background:color-mix(in srgb,var(--t) 12%,var(--card))}
+.chrono{margin:0;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;background:var(--card)}
+.chrono.bientot{border-color:#e0a526;color:#7a4b00;background:#fdf1d8}
+.chrono.fin{border-color:var(--ko);color:var(--ko)}
+.chrono .sur{font-weight:500;font-size:14px;color:var(--mut)}
+.chrono.v-anneau,.chrono.v-anneau2,.chrono.v-camembert{border:none;background:none;padding:0;gap:10px}
+.chrono .anneau{position:relative;width:54px;height:54px;flex:none}
+.chrono .anneau svg{width:54px;height:54px;transform:rotate(-90deg)}
+.chrono .anneau .fond{stroke:var(--line)}
+.chrono .anneau .plein{stroke:var(--t);transition:stroke-dashoffset 1s linear}
+.chrono.bientot .anneau .plein{stroke:#e0a526}.chrono.fin .anneau .plein{stroke:var(--ko)}
+.chrono .anneau.grand{width:60px;height:60px}.chrono .anneau.grand svg{width:60px;height:60px}
+.chrono .anneau.grand b{font-size:14px}
+.chrono.v-anneau2{flex-direction:column;gap:4px}
+.chrono .total b{color:var(--ink)}
+.chrono .total{font-weight:500;font-size:13px;color:var(--mut);white-space:nowrap}
+.chrono .anneau b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px}
+.chrono .lignes{display:flex;flex-direction:column;line-height:1.2}
+.chrono .lignes small{font-weight:500;font-size:13px;color:var(--mut)}
+.chrono.v-anneau.bientot,.chrono.v-anneau2.bientot,.chrono.v-camembert.bientot{color:#7a4b00;background:none}
+.chrono .cam{width:46px;height:46px;border-radius:50%;flex:none;border:2px solid var(--t)}
+.chrono.bientot .cam{border-color:#e0a526}.chrono.fin .cam{border-color:var(--ko)}
+.chrono-barre{flex-basis:100%;display:none;flex-direction:column;gap:6px}
+.chrono-barre.on{display:flex}
+.chrono-barre .lib{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.chrono-barre .lib span{color:var(--mut);font-weight:500}
+.chrono-barre .piste{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.chrono-barre .rempli{height:100%;width:0;background:var(--t);border-radius:999px;transition:width 1s linear}
+.chrono-barre.bientot .rempli{background:#e0a526}.chrono-barre.fin .rempli{background:var(--ko)}
+.nav-ligne{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.nav-ligne nav{flex:1 1 auto;min-width:0}
+.bareme{margin:0;font-size:15px;color:var(--mut)}
+.bareme b{color:var(--ink)}
+.bareme .sep{margin:0 8px}
+.ex > .kicker{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.pts-module{display:inline-block;margin-left:auto;padding:5px 15px;border-radius:999px;background:transparent;border:2px solid var(--t);color:var(--t);font-size:18px;font-weight:700;white-space:nowrap;align-self:center}
+.pts-module.min-module{margin-left:0;border-color:var(--c);color:var(--c)}
+.k-notion{margin:2px 0 6px;font-size:14px;color:var(--mut)}
+.pts-ex{display:inline-block;margin-left:auto;padding:2px 10px;border-radius:999px;background:var(--t);color:#fff;font-weight:700;font-size:12.5px;vertical-align:1px;white-space:nowrap}
+.enr{color:var(--t);font-weight:700}
+.opt.saved{border-color:var(--t);background:color-mix(in srgb,var(--t) 14%,var(--card));font-weight:600}
+input[type=text].saved{border-color:var(--t);background:color-mix(in srgb,var(--t) 14%,var(--card));font-weight:700}
+button.fait{background:var(--line);border-color:var(--line);color:var(--mut);opacity:1}
+.chip-enr{display:inline-block;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--t) 14%,var(--card));color:var(--t);font-weight:700;font-size:13px}
+.enreg .slot.full{border-color:var(--t);background:color-mix(in srgb,var(--t) 14%,var(--card))}
+.indice{margin-top:22px}
+.ind-tete{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:flex-end}
+.ind-btn{display:inline-flex;align-items:center;gap:8px;background:#fdf1d8;border:1px solid #e0a526;color:#7a4b00}
+.ind-btn:hover{background:#fbe5b5}
+.ind-btn.utilise{opacity:1;cursor:default;background:#fdf1d8}
+.ind-cout{margin-left:4px;padding:2px 8px;border-radius:999px;background:#e0a526;color:#fff;font-size:12.5px;font-weight:700}
+.indice .ind-conf{text-align:right}
+.indice .ind-conf .row{justify-content:flex-end}
+.ind-conf{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--soft)}
+.ind-conf p{margin:0 0 10px}
+.ind-txt{margin-top:12px;padding:12px 14px;border-radius:10px;border:1px solid #e0a526;background:#fffaf0}
+.carte-envoi{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--card);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+#envoi.incomplet{background:color-mix(in srgb,var(--line) 45%,var(--card));border-color:var(--line);color:var(--mut)}
+#envoi.incomplet h2{color:var(--mut)}
+#envoi.incomplet #env-go{background:var(--line);border-color:var(--line);color:var(--mut)}
+#envoi.incomplet .ko-etat{background:var(--card);color:var(--mut)}
+#envoi.complet{border-color:var(--t);background:color-mix(in srgb,var(--t) 12%,var(--card))}
+#envoi.complet .ok-etat{background:var(--card)}
+.etat{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700;font-size:15px}
+.ko-etat{background:#fdf1d8;color:#7a4b00}
+.ok-etat{background:color-mix(in srgb,var(--t) 14%,var(--card));color:var(--t)}
+.bravo{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700}
+.bravo-emo{font-size:40px;line-height:1}
+#resultat.carte-envoi{border-color:var(--t);background:color-mix(in srgb,var(--t) 12%,var(--card))}
+.note-big{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.note-big b{font-size:56px;line-height:1;font-weight:800}
+.res td,.res th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+.res{border-collapse:collapse;width:100%}
+.pts{white-space:nowrap;font-weight:700}
+.marque{display:inline-block;margin-right:14px;white-space:nowrap}
+.lettre{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-right:8px;border-radius:50%;background:var(--ink);color:var(--card);font-size:14px;font-weight:700;vertical-align:1px}
+
+/* encadrés bleus pleins : prêt, fin de module complète, résultat */
+#pret.pret,#envoi.complet,#resultat.carte-envoi{background:var(--t);border-color:var(--t);color:#fff}
+#pret.pret h2,#envoi.complet h2,#resultat .kicker,#pret .note,#envoi.complet .note,#envoi.complet p,#resultat p,#resultat th,#resultat td{color:#fff}
+#pret .note,#envoi.complet .note,#resultat .note-big span,#resultat th{opacity:.9}
+#pret.pret button,#envoi.complet button{background:#fff;border-color:#fff;color:var(--t)}
+#envoi.complet button.ghost{background:transparent;color:#fff;border-color:#fff}
+#envoi.complet .ok-etat{background:#fff;color:var(--t)}
+#resultat th,#resultat td{border-bottom-color:rgba(255,255,255,.3)}
+#resultat td *{color:#fff!important}
+#envoi.complet #env-warn{background:#fff;color:var(--ink)}
+#envoi.complet #env-warn p{color:var(--ink)}
+#envoi.complet #env-warn button{background:var(--t);border-color:var(--t);color:#fff}
+#envoi.complet #env-warn button.ghost{background:transparent;color:var(--t);border-color:var(--t)}
+#resultat .note-big .status{color:#fff;opacity:.9}
 #gate{max-width:520px;margin:40px auto 0}
 #gate form{display:flex;flex-direction:column;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
 #gate label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
@@ -105,45 +201,86 @@ body.locked #app{display:none}
 #gate .promo{}
 #gate input:focus,#gate input:focus-visible{outline:none;border-color:var(--ink)}
 body:not(.locked) #gate{display:none}
-.moi a{color:var(--t)}
-.moi{font-size:14px;color:var(--mut)}.moi b{color:var(--ink)}
+#gate .req{color:var(--c);font-weight:700}
+#gate input.manque{border-color:#c0262d;background:#fff5f5}
+.alerte{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid #c0262d;border-radius:10px;background:#fdecec;color:#8a1419;font-size:14px;font-weight:500}
+.alerte ul{margin:4px 0 0;padding-left:18px}
+.alerte svg{flex:none;width:20px;height:20px;margin-top:1px}
+.top .status{flex-wrap:wrap;row-gap:10px}
+.pts-module{flex:none;line-height:1.2}
+@media (max-width:640px){.pts-module{font-size:14px;padding:4px 11px;border-width:1.5px}.pts-module.min-module{margin-left:0}}
+.regles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;width:100%;margin:0;padding:0;list-style:none}
+.regle{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#fff;color:var(--ink);font-size:14px;line-height:1.3}
+.regle svg{flex:none;width:30px;height:30px}
+.regle b{display:block;font-size:14.5px}
+.regle small{color:var(--mut);font-size:12.5px}
+.regle > span:not(.pill){flex:1}
+.regle{display:grid;grid-template-columns:auto 1fr;align-items:center;align-content:start}
+.regle .pill{order:-1;grid-column:1/-1;justify-self:start;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.pill.non{background:#c0262d}.pill.oui{background:var(--t)}
+.regle.non svg{color:#c0262d}.regle.oui svg{color:var(--t)}
+.back{color:var(--ink);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+#soustitre{flex:1 1 0;min-width:10ch}
+.btn-cours{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--t);color:var(--t);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn-cours svg{width:18px;height:18px;flex:none}
+.btn-cours:hover{background:color-mix(in srgb,var(--t) 10%,transparent)}
+.btn-cours[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body class="locked">
-<div class="credit-top" style="max-width:920px;margin:0 auto;padding:10px 16px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://github.com/shervinkarimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Shervin Karimi</a></div>
+<div class="credit-top" style="max-width:920px;margin:0 auto;padding:10px 16px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://shervinkarimi.github.io/website/" title="Site de Shervin Karimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg>Shervin Karimi</a></div>
 <main>
-<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><a class="back" href="../">&larr; Retour</a><a class="back" href="../enseignant.html" style="padding:8px 16px;border:1px solid var(--ink);border-radius:10px;display:inline-flex;align-items:center;gap:8px"><svg style="width:16px;height:16px;flex:none"   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Espace enseignant</a></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><a class="back" href="../">&larr; Retour</a></div>
 <section id="gate">
   <p class="status" style="font-weight:600;font-size:1.3rem;line-height:1.3;display:flex;align-items:center;gap:12px"><span style="flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--soft);color:var(--t)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:26px;height:26px"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></svg></span><span id="gate-module">Évaluation des politiques publiques en santé</span></p>
   <h1 id="gate-titre" style="font-size:40px;margin-bottom:20px">Identification</h1>
   <form id="gate-form" novalidate>
-    <div class="promo"><label>Code de la formation<input type="text" id="g-promo" maxlength="30" autocomplete="off">
+    <div class="promo"><label><span>Code de la formation <span class="req" aria-hidden="true">*</span></span><input type="text" id="g-promo" maxlength="30" autocomplete="off" required>
       <span class="note" style="font-weight:400">Donné par l'enseignant.</span></label></div>
-    <label>Pseudo<input type="text" id="g-pseudo" maxlength="20" autocomplete="nickname" required></label>
+    <label><span>Pseudo <span class="req" aria-hidden="true">*</span></span><input type="text" id="g-pseudo" maxlength="20" autocomplete="nickname" required></label>
     <div class="pair">
-      <label>Nom<input type="text" id="g-nom" autocomplete="family-name" required></label>
-      <label>Prénom<input type="text" id="g-prenom" autocomplete="given-name" required></label>
+      <label><span>Prénom <span class="req" aria-hidden="true">*</span></span><input type="text" id="g-prenom" autocomplete="given-name" required></label>
+      <label><span>Nom <span class="req" aria-hidden="true">*</span></span><input type="text" id="g-nom" autocomplete="family-name" required></label>
     </div>
     <p class="msgp" style="display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--t)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;width:18px;height:18px;margin-top:2px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg><span style="flex:1">Ton nom et ton prénom ne sont visibles que par ton enseignant. Ton pseudo peut être projeté en classe, par exemple pour afficher les meilleurs scores.</span></p>
-    <p id="g-err" class="ko" hidden></p>
+    <div id="g-err" class="alerte" role="alert" hidden></div>
+    <p class="note" style="margin:0"><span class="req">*</span> Champ obligatoire</p>
     <button type="submit">Commencer la série</button>
   </form>
 </section>
 <div id="app">
 <div class="top">
   <div>
-    <p class="status" style="margin:4px 0 0;font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.15;display:flex;align-items:center;gap:14px;color:var(--ink)"><span style="flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--soft);color:var(--t)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:30px;height:30px"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></svg></span><span id="soustitre"></span></p>
+    <p class="status" style="margin:4px 0 0;font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.15;display:flex;align-items:center;gap:14px;color:var(--ink)"><span style="flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--soft);color:var(--t)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:30px;height:30px"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></svg></span><span id="soustitre"></span><span class="pts-module" id="pts-module"></span><span class="pts-module min-module" id="min-module" hidden></span></p>
     <h1 id="titre" style="font-size:1.3rem;font-weight:500;color:var(--mut);margin:10px 0 0"></h1>
   </div>
-  <div class="who">
+  <div class="who" hidden>
     <input type="hidden" id="promo"><input type="hidden" id="pseudo"><input type="hidden" id="nom"><input type="hidden" id="prenom">
-    <p class="moi">Connecté·e en tant que <b id="moi"></b> · <a href="#" id="changer">changer</a></p>
   </div>
 </div>
-<p class="note" id="mode"></p>
-<nav id="nav" aria-label="Exercices"></nav>
+<p class="note" id="mode" hidden></p>
+<section id="pret" class="carte-envoi pret">
+  <h2 style="margin:0">Êtes-vous prêt·e ?</h2>
+  <p id="pret-infos" style="margin:0"></p>
+  <ul class="regles" aria-label="Règles du module">
+    <li class="regle non"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/><path d="M10 16.5h4"/><path d="M3 21L21 3"/></svg><span><b>IA</b><small>Toute utilisation sera détectée.</small></span><span class="pill non">Interdit</span></li>
+    <li class="regle oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg><span><b>Notes de cours</b><small>Ensemble des diapositives et notes</small></span><span class="pill oui">Autorisé</span></li>
+    <li class="regle oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span><b>Calculatrice</b><small>Calculatrice ou feuille Excel autorisée.</small></span><span class="pill oui">Autorisé</span></li>
+  </ul>
+  <p class="note" style="margin:0">Le chrono démarre dès que vous cliquez. Vous pouvez naviguer entre les exercices et modifier vos réponses jusqu'à l'envoi.</p>
+  <button id="pret-go">Je suis prêt·e, lancer le chrono</button>
+</section>
+<div class="nav-ligne"><nav id="nav" aria-label="Exercices"></nav><a id="lien-cours" class="btn-cours" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Voir le cours</a><p id="chrono" class="chrono" aria-live="off"></p><div id="chrono-barre" class="chrono-barre"><div class="lib"><b id="cb-txt"></b><span id="cb-sur"></span></div><div class="piste"><div class="rempli" id="cb-rempli"></div></div></div></div>
 <div id="stage"></div>
-<section style="margin-top:22px">
+<section id="envoi" class="carte-envoi">
+  <div><h2 style="margin:0 0 4px">Fin du module</h2>
+  <p id="avancement" style="margin:0"></p>
+  <p class="note" style="margin:6px 0 0">La correction et ta note s'affichent une fois tes réponses envoyées.</p></div>
+  <button id="env-go">Envoyer toutes mes réponses du module</button>
+  <div id="env-warn" class="ind-conf" hidden><p id="env-warn-txt"></p><div class="row"><button id="env-force">Envoyer quand même</button><button class="ghost" id="env-annule">Continuer à répondre</button></div></div>
+</section>
+<section id="resultat" class="carte-envoi" hidden></section>
+<section style="margin-top:22px" hidden>
   <div class="row"><button id="fin">Terminer et envoyer mon score</button><span id="score" class="status"></span></div>
   <details>
     <summary>Ce que reçoit le Google Sheet de l'enseignant</summary>
@@ -159,12 +296,13 @@ body:not(.locked) #gate{display:none}
     <div id="prof-msg" class="note" style="margin-top:10px"></div>
   </details>
 </section>
-<p class="note" style="margin-top:14px">Données fictives ou simulées, construites pour l'entraînement.</p>
 </div>
 </main>
 <script type="application/json" id="donnees">
 {
   "module": "Évaluation des politiques publiques en santé",
+  "duree_minutes": 45,
+  "lien_cours": "",
   "titre": "Doubles différences (DiD) : série d'exercices",
   "exercices": [
     {
@@ -172,6 +310,7 @@ body:not(.locked) #gate{display:none}
       "simulation": "did_2x2",
       "titre": "Infirmières en pratique avancée et hospitalisations évitables",
       "notion": "Doubles différences 2×2, calcul",
+      "indice": "Calcule d'abord l'évolution de chaque région entre 2019 et 2023. L'effet estimé est la différence entre ces deux évolutions.",
       "contexte": "<b>Données fictives.<\/b> En 2020, la Région Nord déploie des infirmières en pratique avancée (IPA) dans toutes ses maisons de santé pour suivre les patients diabétiques et insuffisants cardiaques. La Région Sud ne le fait pas. On mesure les hospitalisations évitables pour 10 000 habitants en 2019 (avant) et en 2023 (après).",
       "parametres": {
         "groupes": [
@@ -231,6 +370,7 @@ body:not(.locked) #gate{display:none}
       "simulation": "did_formule",
       "titre": "Recontact après une tentative de suicide : formule et régression",
       "notion": "Doubles différences, formule et spécification MCO",
+      "indice": "Écris ce que prédit la régression dans chaque case : Treat = 0 ou 1, Post = 0 ou 1. Le coefficient de Treat se lit avant la réforme.",
       "contexte": "<b>Données fictives.<\/b> En 2022, une région met en place un dispositif de recontact téléphonique des patients après une tentative de suicide. On compare le taux de réhospitalisation à 6 mois (en %) avec une région voisine sans dispositif, en 2021 et en 2023. Placez les quatre points dans la formule des doubles différences, puis répondez aux questions sur la régression <b>Y = α0 + α1·Treat + α2·Post + δ·(Treat × Post) + ε<\/b>.",
       "parametres": {
         "points": [
@@ -327,6 +467,7 @@ body:not(.locked) #gate{display:none}
       "type": "questions",
       "titre": "Renoncement aux soins : DiD, ATT et biais de tendances",
       "notion": "Décomposition : DiD = ATT + biais de tendances non parallèles",
+      "indice": "Pars de la relation DiD = ATT + biais. Calcule d'abord la DiD avec le tableau, puis le biais : l'écart entre l'évolution qu'aurait eue la région traitée sans réforme et celle du contrôle.",
       "contexte": "<b>Données fictives.<\/b> En 2022, une région rembourse à 100 % les consultations de médecine générale des 18-25 ans. Une autre région ne change rien. Le tableau donne la part des 18-25 ans déclarant avoir renoncé à des soins (en %).<br>Plus tard, une étude fictive « omnisciente » révèle que, <b>sans la réforme<\/b>, le renoncement dans la région traitée aurait quand même baissé de 2 points entre 2021 et 2023, en raison de l'ouverture de centres de santé.",
       "tableau": {
         "entetes": [
@@ -457,6 +598,7 @@ body:not(.locked) #gate{display:none}
       "type": "classement",
       "titre": "Quel dispositif de doubles différences ?",
       "notion": "Typologie 2×2, 2×T, G×T, D×2",
+      "indice": "Comptez les groupes et les dates de mise en place. Deux groupes observés à deux dates : 2×2. Une seule date de mise en place mais de nombreuses périodes : 2×T. Des groupes traités à des dates différentes : adoption échelonnée. Tout le monde est traité, mais avec une intensité variable : D×2.",
       "contexte": "<b>Évaluations fictives.<\/b> Rangez chaque évaluation dans le type de doubles différences qui lui correspond.",
       "categories": [
         {
@@ -519,6 +661,7 @@ body:not(.locked) #gate{display:none}
       "simulation": "tendances_paralleles",
       "titre": "Des tendances parallèles avant la réforme : et après ?",
       "notion": "Tendances parallèles, indices et preuve",
+      "indice": "Des tendances parallèles avant la réforme renseignent sur le passé, pas sur ce qui se serait passé après. Repartez de δ = ATT + biais de tendances : que vaut le biais si quelque chose d'autre change pour le seul groupe traité, ou si l'écart passé se prolonge ?",
       "contexte": "Quatre mini-graphiques montrent l'évolution d'un résultat pour un groupe traité et un groupe contrôle autour d'une réforme. Selon les cas, les tendances sont parallèles, convergentes, divergentes, ou le groupe traité réagit avant la réforme (anticipation). Choisissez le graphique où la DiD est la plus crédible, puis répondez aux questions.",
       "questions": [
         {
@@ -582,6 +725,7 @@ body:not(.locked) #gate{display:none}
       "simulation": "anticipation",
       "titre": "Annonce de la réforme et soins reportés",
       "notion": "Absence d'anticipation, choix de la période de référence",
+      "indice": "Demandez-vous ce que font les patients entre l'annonce et la réforme : s'ils reportent leurs soins, leurs consultations baissent avant même la réforme. Voyez ce que cela change dans la période de référence, puis dans δ = ATT(Post) + biais − ATT(Pré).",
       "contexte": "<b>Scénario fictif.<\/b> Une hausse du remboursement de certains soins est annoncée dans une région six mois avant son entrée en vigueur. On suit le nombre de consultations mensuelles dans cette région et dans une région contrôle. Le curseur règle le nombre de consultations reportées pendant les six mois entre l'annonce et la réforme. L'application compare deux DiD : l'une prend comme période de référence les mois précédant l'annonce, l'autre les six mois entre l'annonce et la réforme.",
       "parametres": {
         "effet": 6
@@ -647,6 +791,7 @@ body:not(.locked) #gate{display:none}
       "type": "classement",
       "titre": "Vaccination antigrippale en pharmacie : consolider l'évaluation",
       "notion": "Prise effective du traitement et falsifications",
+      "indice": "Prise effective : le traitement a-t-il vraiment eu lieu ? Étude d'événement : les écarts saison par saison avant la réforme. Falsification « autre groupe » : un groupe non concerné ne doit montrer aucun effet. Falsification « autre résultat » : un résultat que la vaccination ne peut pas toucher ne doit pas bouger.",
       "contexte": "<b>Évaluation fictive.<\/b> En 2022, un département autorise les pharmaciens à vacciner contre la grippe sans prescription. On estime par doubles différences l'effet sur les hospitalisations pour grippe des plus de 65 ans, avec des départements témoins. Rangez chaque vérification dans la catégorie qui lui correspond.",
       "categories": [
         {
@@ -709,6 +854,7 @@ body:not(.locked) #gate{display:none}
       "simulation": "controle_synthetique",
       "titre": "Construire une région synthétique",
       "notion": "Contrôle synthétique",
+      "indice": "La région synthétique doit représenter ce qui se serait passé sans la mesure : seule la période d'avant 2010 en renseigne sans contenir l'effet. Et une région donneuse ne doit pas avoir reçu elle-même une mesure semblable.",
       "contexte": "<b>Données fictives.<\/b> En 2010, une région interdit la vente de tabac aux moins de 21 ans. Quatre régions donneuses n'ont pas pris cette mesure. Le graphique montre les paquets vendus par habitant de 2000 à 2016. Réglez les poids des quatre régions pour que la région synthétique suive au mieux la région traitée avant 2010 (défi : erreur avant 2010 inférieure à 1), puis lisez l'effet moyen après 2010.",
       "questions": [
         {
@@ -786,6 +932,7 @@ const num = v => String(Math.round(v * 100) / 100).replace('.', ',').replace('-'
 const sgn = v => (v > 1e-9 ? '+' : v < -1e-9 ? '−' : '') + num(Math.abs(v));
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const strip = s => String(s).replace(/<[^>]*>/g, '');
+const fr = v => String(Math.round(v * 10) / 10).replace('.', ',');
 const listFr = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
 $('#mode').textContent = (SCRIPT_URL || window.SUPABASE_ACTIF) ? 'Vos réponses sont envoyées à votre enseignant.' : 'Mode démonstration : rien ne quitte la page.';
 function elapsed() { const n = Date.now(), s = Math.round((n - lastT) / 1000); lastT = n; return s; }
@@ -837,17 +984,60 @@ const COL = { T: 'var(--t)', C: 'var(--c)' };
 
 /* ---------- suivi et questions ---------- */
 let EX = [], cur = 0;
-function log(ex, q, rep, bonne, ok) {
-  ex.tries++; if (ex.first === null) ex.first = ok; if (ok) ex.done = true;
-  envoyer({ question: `Ex ${ex.n} · ${q}`, reponse: rep, bonne, correct: ok, temps: elapsed() });
-  renderNav();
+/* Réponse enregistrée : la réponse garde sa couleur, le bouton Enregistrer se grise.
+   Dès que l'étudiant change sa réponse, le bouton redevient actif (la couleur reste sur la réponse enregistrée). */
+const boutonsEnr = host => [...host.querySelectorAll('button')].filter(b => b.classList.contains('btn-enr') || /^(Enregistrer|Enregistré|Vérifier)$/.test(b.textContent.trim()));
+function marquerEnregistre(host) {
+  host.classList.add('enreg');
+  const r = host.querySelector('input[type=radio]:checked');
+  if (r) { host.querySelectorAll('.opt').forEach(o => o.classList.remove('saved')); r.closest('.opt').classList.add('saved'); }
+  const t = host.querySelector('input[type=text]');
+  if (t) { host._val = t.value; t.classList.add('saved'); const c = host.querySelector('.chip-enr'); if (c) c.hidden = true; }
+  boutonsEnr(host).forEach(b => { b.classList.add('btn-enr', 'fait'); b.disabled = true; b.textContent = 'Enregistré'; });
+  if (!host._ecoute) {
+    host._ecoute = true;
+    const rouvrir = () => {
+      if (RENDU) return;
+      boutonsEnr(host).forEach(b => { b.classList.remove('fait'); b.disabled = false; b.textContent = 'Enregistrer'; });
+      const t = host.querySelector('input[type=text]');
+      if (t) {
+        const same = t.value === host._val; t.classList.toggle('saved', same);
+        let c = host.querySelector('.chip-enr');
+        if (!c) { c = document.createElement('span'); c.className = 'chip-enr'; t.closest('.row').appendChild(c); }
+        c.textContent = 'Enregistré : ' + host._val; c.hidden = same;
+        if (same) boutonsEnr(host).forEach(b => { b.classList.add('fait'); b.disabled = true; b.textContent = 'Enregistré'; });
+      }
+    };
+    host.addEventListener('input', rouvrir); host.addEventListener('change', rouvrir);
+    host.addEventListener('click', e => { if (e.target.closest('.slot, .chip, .ghost')) setTimeout(rouvrir, 0); });
+  }
 }
-function feedback(fb, ok, msg) { fb.innerHTML = `<span class="${ok ? 'ok' : 'ko'}">${ok ? '✓' : '✗'}</span> ${msg}`; fb.classList.add('on'); }
+/* Correction différée : chaque réponse est enregistrée (la dernière compte), la correction et la note
+   s'affichent seulement après l'envoi de toutes les réponses. Une question = 1 point, indice = moitié des points de l'exercice. */
+let RENDU = false, DERNIER_FB = null;
+const REPONSES = new Map();
+function log(ex, q, rep, bonne, ok) {
+  if (RENDU) return;
+  const fb = DERNIER_FB; if (!fb) return;
+  REPONSES.set(fb, { ex, q, rep, bonne, ok });
+  ex.tries = [...REPONSES.values()].filter(r => r.ex === ex).length;
+  ex.done = ex.tries >= ex.nq;
+  renderNav(); majEnvoi();
+}
+function feedback(fb, ok, msg) {
+  if (!RENDU) {
+    fb._c = { ok, msg }; DERNIER_FB = fb;
+    marquerEnregistre(fb.parentElement);
+    return;
+  }
+  fb.innerHTML = `<span class="${ok ? 'ok' : 'ko'}">${ok ? '✓' : '✗'}</span> ${msg}`; fb.classList.add('on');
+}
 const near = (v, x, tol = 0.051) => Math.abs(v - x) <= tol;
 
 function qcm(ex, host, q, name) {
-  host.innerHTML = `<h3>${q.enonce}</h3>` + q.options.map((o, i) => `<label class="opt"><input type="radio" name="${name}" value="${i}">${o.texte}</label>`).join('') + `<button>Valider</button><div class="fb"></div><p class="hist"></p>`;
+  host.innerHTML = `<h3>${q.enonce}</h3>` + q.options.map((o, i) => `<label class="opt"><input type="radio" name="${name}" value="${i}">${o.texte}</label>`).join('') + `<button>Enregistrer</button><div class="fb"></div><p class="hist"></p>`;
   const tries = [], good = q.options.find(o => o.correct);
+  $('.fb', host)._corr = { bonne: strip(good.texte), expl: good.retour || '' };
   $('button', host).addEventListener('click', () => {
     const r = $('input:checked', host); if (!r) return;
     const o = q.options[+r.value], ok = o.correct === true;
@@ -859,8 +1049,9 @@ function qcm(ex, host, q, name) {
 }
 function numq(ex, host, q, onOk) {
   const tol = q.tolerance ?? 0.051;
-  host.innerHTML = `<h3>${q.enonce}</h3><div class="row"><input type="text" inputmode="decimal" autocomplete="off" style="width:8em"> <span>${q.unite || ''}</span><button>Valider</button></div><div class="fb"></div><p class="hist"></p>`;
+  host.innerHTML = `<h3>${q.enonce}</h3><div class="row"><input type="text" inputmode="decimal" autocomplete="off" style="width:8em"> <span>${q.unite || ''}</span></div><button style="margin-top:10px">Enregistrer</button><div class="fb"></div><p class="hist"></p>`;
   const tries = [], inp = $('input', host);
+  $('.fb', host)._corr = { bonne: num(q.reponse) + (q.unite ? ' ' + q.unite : ''), expl: q.retour_correct || '' };
   const check = v => {
     if (near(v, q.reponse, tol)) return [true, q.retour_correct || 'Exact.'];
     const e = (q.erreurs || []).find(e => near(v, e.valeur, tol));
@@ -873,7 +1064,7 @@ function numq(ex, host, q, onOk) {
     feedback($('.fb', host), ok, msg);
     $('.hist', host).textContent = 'Vos essais : ' + tries.join(' · ');
     log(ex, q.etiquette || 'réponse numérique', num(v), num(q.reponse), ok);
-    if (ok && onOk) onOk();
+    $('.fb', host)._onOk = ok ? onOk : null;
   };
   $('button', host).addEventListener('click', go);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
@@ -1204,7 +1395,7 @@ SIMS.did_formule = (p, ex) => {
     g('s').innerHTML = s;
   }
   return {
-    body: `<div class="grid"><div><div class="legend"><span><i style="background:var(--t)"></i>traités</span><span><i style="background:var(--c)"></i>contrôles</span></div><svg class="h260" id="${u('s')}" role="img" aria-label="Quatre points, deux groupes, deux périodes"></svg></div><div><div class="row" id="${u('t')}"></div><div class="formula" id="${u('f')}">( <button class="slot" data-i="0"></button> − <button class="slot" data-i="1"></button> ) − ( <button class="slot" data-i="2"></button> − <button class="slot" data-i="3"></button> )</div><div class="row"><button id="${u('ok')}" disabled>Vérifier</button><button class="ghost" id="${u('clr')}">Vider</button></div><div class="fb" id="${u('fb')}"></div><p class="hist" id="${u('h')}"></p><div class="qcol"></div></div></div>`,
+    body: `<div class="grid"><div><div class="legend"><span><i style="background:var(--t)"></i>traités</span><span><i style="background:var(--c)"></i>contrôles</span></div><svg class="h260" id="${u('s')}" role="img" aria-label="Quatre points, deux groupes, deux périodes"></svg></div><div><div class="row" id="${u('t')}"></div><div class="formula" id="${u('f')}">( <button class="slot" data-i="0"></button> − <button class="slot" data-i="1"></button> ) − ( <button class="slot" data-i="2"></button> − <button class="slot" data-i="3"></button> )</div><div class="row"><button id="${u('ok')}" disabled>Enregistrer</button><button class="ghost" id="${u('clr')}">Vider</button></div><div class="fb" id="${u('fb')}"></div><p class="hist" id="${u('h')}"></p><div class="qcol"></div></div></div>`,
     init() {
       g('t').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c && !slots.includes(c.dataset.k)) { const i = slots.indexOf(null); if (i >= 0) slots[i] = c.dataset.k; render(); } });
       g('f').addEventListener('click', e => { const s = e.target.closest('.slot'); if (s) { slots[+s.dataset.i] = null; render(); } });
@@ -1407,7 +1598,6 @@ function mount(data) {
   document.title = strip(data.module || data.titre || 'Exercices') + ' · TD en ligne';
   $('#titre').innerHTML = data.titre || 'Exercices interactifs';
   $('#soustitre').innerHTML = data.module || data.sous_titre || '';
-  if ($('#gate-module')) $('#gate-module').innerHTML = data.module || data.sous_titre || '';
   data.exercices.forEach((d, i) => {
     const ex = { n: i + 1, id: 'ex' + (i + 1), tries: 0, first: null, done: false, d, init() {}, draw() {} };
     try {
@@ -1416,7 +1606,7 @@ function mount(data) {
     } catch (e) { ex.body = `<p class="err">Cet exercice n'a pas pu être construit : ${e.message}</p>`; }
     EX.push(ex);
   });
-  $('#stage').innerHTML = EX.map(e => `<article class="ex" id="${e.id}"><p class="kicker">Exercice ${e.n} sur ${EX.length}${e.d.notion ? ' · ' + e.d.notion : ''}</p><h2>${e.d.titre}</h2>${e.d.contexte ? `<p>${e.d.contexte}</p>` : ''}${e.body}<div class="foot"><button class="ghost" data-go="${e.n - 2}" ${e.n === 1 ? 'disabled' : ''}>Précédent</button><button data-go="${e.n}" ${e.n === EX.length ? 'disabled' : ''}>Suivant</button></div></article>`).join('');
+  $('#stage').innerHTML = EX.map(e => `<article class="ex" id="${e.id}"><p class="kicker">Exercice ${e.n}</p><h2>${e.d.titre}</h2>${e.d.contexte ? `<p>${e.d.contexte}</p>` : ''}${e.body}${e.d.indice ? `<div class="indice" data-i="${e.n - 1}"><div class="ind-tete"><button class="ghost ind-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex:none"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>Indice<span class="ind-cout"></span></button></div><div class="ind-conf" hidden><p class="ind-q">Les points de cet exercice seront divisés par deux. Afficher l'indice ?</p><div class="row"><button class="ind-oui">Oui, afficher l'indice</button><button class="ghost ind-non">Annuler</button></div></div><div class="ind-txt" hidden><b>Indice.</b> ${e.d.indice}</div></div>` : ''}<div class="foot"><button class="ghost" data-go="${e.n - 2}" ${e.n === 1 ? 'disabled' : ''}>Précédent</button><button data-go="${e.n}" ${e.n === EX.length ? 'disabled' : ''}>Suivant</button></div></article>`).join('');
   EX.forEach(e => {
     e.el = $('#' + e.id);
     qSousGraphique(e.el);
@@ -1425,7 +1615,23 @@ function mount(data) {
       if (e.el.querySelector('.qcol')) (e.d.questions || []).forEach((q, k) => renderQ(e, addHost(e), q, `${e.id}-q${k}`));
     } catch (err) { e.el.insertAdjacentHTML('beforeend', `<p class="err">Erreur : ${err.message}</p>`); }
   });
-  const m0 = location.hash.match(/^#ex(\d+)$/); show(m0 ? +m0[1] - 1 : 0);
+  EX.forEach(e => {
+    e.nq = e.el.querySelectorAll('.fb').length; e.indice = false;
+    if (e.nq > 1) e.el.querySelectorAll('.fb').forEach((fb, k) => {
+      const h = fb.parentElement.querySelector('h3'), l = `<span class="lettre">${String.fromCharCode(97 + k)}</span>`;
+      if (h) h.insertAdjacentHTML('afterbegin', l);
+      else fb.parentElement.insertAdjacentHTML('afterbegin', `<h3>${l}Assemble la formule sur le graphique</h3>`);
+    });
+    const ib = e.el.querySelector('.indice');
+    if (ib) {
+      const h = e.nq / 2;
+      ib.querySelector('.ind-cout').textContent = `−${fr(h)} point${h > 1 ? 's' : ''}`;
+      ib.querySelector('.ind-q').textContent = `−${fr(h)} point${h > 1 ? 's' : ''} si vous trouvez ${e.nq > 1 ? 'les bonnes réponses' : 'la bonne réponse'}. Confirmez-vous ?`;
+    }
+    e.el.querySelector('.kicker').insertAdjacentHTML('beforeend', `<span class="pts-ex">${e.nq} point${e.nq > 1 ? 's' : ''}</span>`);
+  });
+  const m0 = location.hash.match(/^#ex(\d+)$/); show(m0 ? +m0[1] - 1 : 0); majEnvoi();
+  if (typeof initPret === 'function' && !RENDU) initPret();
 }
 /* Questions sous le graphique : la colonne .qcol est sortie de la grille et placée en dessous.
    Si la grille n'a plus qu'une colonne utile, elle passe en pleine largeur. */
@@ -1441,7 +1647,7 @@ function renderNav() {
   $('#nav').innerHTML = EX.map((e, i) => `<button class="${i === cur ? 'cur ' : ''}${e.done ? 'done' : e.tries ? 'tried' : ''}" data-go="${i}" aria-label="Exercice ${e.n} : ${strip(e.d.titre)}" title="${strip(e.d.titre).replace(/"/g, '&quot;')}">${e.n}</button>`).join('');
 }
 function show(i) {
-  cur = Math.max(0, Math.min(EX.length - 1, i));
+  cur = Math.max(0, Math.min(EX.length - 1, i)); if (typeof majBareme === 'function') try { majBareme(); } catch (e) {}
   EX.forEach((e, k) => e.el.classList.toggle('on', k === cur));
   renderNav();
   try { EX[cur].draw(); } catch (e) { console.error(e); }
@@ -1453,9 +1659,126 @@ new ResizeObserver(() => { if (EX[cur]) try { EX[cur].draw(); } catch (e) {} }).
 
 $('#fin').addEventListener('click', () => {
   const sc = EX.filter(e => e.first === true).length, note = Math.round(sc / EX.length * 200) / 10, done = EX.filter(e => e.done).length;
-  $('#score').textContent = `Bonne réponse du premier coup : ${sc}/${EX.length} (${String(note).replace('.', ',')}/20). Exercices réussis au final : ${done}/${EX.length}.` + ((SCRIPT_URL || window.SUPABASE_ACTIF) ? ' Envoyé.' : ' Démonstration : rien n\'a été envoyé.');
+  $('#score').textContent = `Bonne réponse du premier coup : ${sc}/${EX.length} (${String(note).replace('.', ',')}/20). Exercices réussis au final : ${done}/${EX.length}.` + (SCRIPT_URL ? ' Envoyé.' : ' Démonstration : rien n\'a été envoyé.');
   envoyer({ type: 'fin', score: sc, total: EX.length, note });
 });
+
+/* ---------- indices, envoi et note ---------- */
+document.addEventListener('click', e => {
+  const box = e.target.closest('.indice'); if (!box || RENDU) return;
+  const ex = EX[+box.dataset.i];
+  if (e.target.closest('.ind-btn')) $('.ind-conf', box).hidden = false;
+  if (e.target.closest('.ind-non')) $('.ind-conf', box).hidden = true;
+  if (e.target.closest('.ind-oui')) {
+    ex.indice = true; $('.ind-conf', box).hidden = true; $('.ind-txt', box).hidden = false;
+    const b = $('.ind-btn', box); b.disabled = true; b.classList.add('utilise'); majBareme();
+  }
+});
+function majBareme() {
+  if (!EX.length || !EX[cur]) return;
+  const N = EX.reduce((a, e) => a + (e.nq || 0), 0), e = EX[cur], p = e.indice ? e.nq / 2 : e.nq;
+  $('#pts-module').textContent = `${N} points`;
+  if (+DATA.duree_minutes) { $('#min-module').textContent = `${+DATA.duree_minutes} min`; $('#min-module').hidden = false; }
+  const t = e.el.querySelector('.pts-ex'); if (t) t.textContent = `${e.nq} point${e.nq > 1 ? 's' : ''}`;
+}
+function majEnvoi() {
+  majBareme();
+  if (!EX.length || RENDU) return;
+  const N = EX.reduce((a, e) => a + (e.nq || 0), 0), n = REPONSES.size;
+  const fini = n >= N;
+  $('#envoi').classList.toggle('complet', fini); $('#envoi').classList.toggle('incomplet', !fini);
+  $('#avancement').innerHTML = fini
+    ? `<span class="etat ok-etat">✓ Toutes les questions sont répondues (${N} sur ${N}).</span>`
+    : `<span class="etat ko-etat">${n} question${n > 1 ? 's' : ''} répondue${n > 1 ? 's' : ''} sur ${N} : il en reste ${N - n}.</span>`;
+}
+function rendre() {
+  RENDU = true;
+  $('#envoi').hidden = true;
+  $$('#stage input, #stage button:not([data-go]), #stage textarea, #stage select').forEach(el => { el.disabled = true; });
+  $$('.indice .ind-tete, .indice .ind-conf').forEach(el => { if (!el.closest('.indice').querySelector('.ind-txt:not([hidden])')) el.closest('.indice').hidden = true; });
+  let pts = 0, N = 0; const lignes = [];
+  EX.forEach(ex => {
+    const fbs = $$('.fb', ex.el); N += fbs.length;
+    let pEx = 0; const marques = [];
+    fbs.forEach((fb, k) => {
+      const r = REPONSES.get(fb);
+      const p = r && r.ok ? (ex.indice ? 0.5 : 1) : 0; pts += p;
+      const co = fb._corr;
+      if (co) {
+        fb.innerHTML = `<span class="${r && r.ok ? 'ok' : 'ko'}">${r && r.ok ? '✓' : '✗'}</span> ${r ? '' : 'Pas de réponse. '}<b>Correction :</b> ${co.bonne}${co.expl ? (/[.!?]$/.test(co.bonne) ? ' ' : '. ') + co.expl : ''}`;
+        fb.classList.add('on');
+      } else if (r) feedback(fb, r.ok, fb._c.msg);
+      else { fb.innerHTML = '<span class="ko">✗</span> Pas de réponse.'; fb.classList.add('on'); }
+      if (r && r.ok && fb._onOk) fb._onOk();
+      pEx += p;
+      marques.push(`<span class="marque">${fbs.length > 1 ? String.fromCharCode(97 + k) + ' ' : ''}${r && r.ok ? '<span class="ok">✓</span>' : '<span class="ko">✗</span>'}</span>`);
+    });
+    lignes.push(`<tr><td><b>Exercice ${ex.n}</b>${ex.indice ? ' <span class="note">(indice)</span>' : ''}</td><td>${marques.join('')}</td><td class="pts">${fr(pEx)} / ${ex.nq}</td></tr>`);
+  });
+  const sur20 = N ? pts / N * 20 : 0;
+  const taux = N ? pts / N : 0;
+  const [emo, mot] = taux >= 1 ? ['🏆', 'Parfait, tout est juste !']
+    : taux >= 0.85 ? ['🌟', 'Excellent, presque tout est juste !']
+    : taux >= 0.5 ? ['👍', 'Bon travail, tu es sur la bonne voie.']
+    : ['💪', 'Ne lâche rien ! Relis les corrections, tu vas progresser.'];
+  $('#resultat').innerHTML = `<p class="kicker" style="margin:0">Résultat</p><div class="bravo"><span class="bravo-emo" aria-hidden="true">${emo}</span><span>${mot}</span></div><div class="note-big"><b>${fr(pts)}</b><span style="font-size:22px;font-weight:700">/ ${N} points</span><span class="status">soit ${fr(sur20)} / 20</span></div>
+    <div class="scroll" style="width:100%"><table class="res"><thead><tr><th>Exercice</th><th>Questions</th><th>Points</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
+  $('#resultat').hidden = false; renderNav();
+  REPONSES.forEach(r => envoyer({ question: `Ex ${r.ex.n} · ${r.q}`, reponse: r.rep, bonne: r.bonne, correct: r.ok, temps: elapsed() }));
+  envoyer({ type: 'fin', score: pts, total: N, note: Math.round(sur20 * 10) / 10 });
+  $('#resultat').scrollIntoView({ behavior: 'smooth' });
+}
+$('#env-go').addEventListener('click', () => {
+  const N = EX.reduce((a, e) => a + e.nq, 0), reste = N - REPONSES.size;
+  $('#env-warn-txt').textContent = reste > 0
+    ? `Il reste ${reste} question${reste > 1 ? 's' : ''} sans réponse : ${reste > 1 ? 'elles compteront' : 'elle comptera'} 0 point. Confirmes-tu l'envoi de toutes tes réponses du module ?`
+    : `Confirmes-tu l'envoi de toutes tes réponses du module ? Tu ne pourras plus les modifier.`;
+  $('#env-force').textContent = reste > 0 ? 'Envoyer quand même' : 'Oui, envoyer';
+  $('#env-warn').hidden = false; $('#env-go').hidden = true;
+});
+$('#env-force').addEventListener('click', rendre);
+$('#env-annule').addEventListener('click', () => { $('#env-warn').hidden = true; $('#env-go').hidden = false; });
+
+/* ---------- écran « prêt » et chrono ---------- */
+let CHRONO = null;
+function initPret() {
+  const N = EX.reduce((a, e) => a + (e.nq || 0), 0), min = +(DATA.duree_minutes || 0);
+  $('#pret-infos').innerHTML = `<b>${EX.length} exercice${EX.length > 1 ? 's' : ''} · ${N} points${min ? ' · ' + min + ' min' : ''}</b>`;
+  document.body.classList.add('attente');
+  const lc = $('#lien-cours'), url = (DATA.lien_cours || '').trim();
+  if (url) { lc.href = url; lc.removeAttribute('aria-disabled'); lc.title = 'Ouvre le cours dans un nouvel onglet (le chrono continue)'; lc.onclick = null; }
+  else { lc.removeAttribute('href'); lc.setAttribute('aria-disabled', 'true'); lc.title = 'Lien vers le cours bientôt disponible'; lc.onclick = e => e.preventDefault(); }
+}
+let VCHRONO = 'anneau2', DECAL = 0;
+function lancerChrono() {
+  document.body.classList.remove('attente'); $('#pret').hidden = true;
+  const min = +(DATA.duree_minutes || 0), total = min * 60, debut = Date.now(), el = $('#chrono'), barre = $('#chrono-barre');
+  const svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px;flex:none"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>';
+  if (!min) { el.hidden = true; return; }
+  const mmss = x => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+  const C = 2 * Math.PI * 22;
+  const tic = () => {
+    if (RENDU) { clearInterval(CHRONO); return; }
+    const ecoule = Math.min(total, Math.round((Date.now() - debut) / 1000) + DECAL), r = total - ecoule, f = ecoule / total;
+    const bientot = r <= 60 && r > 0, fini = r === 0;
+    const coul = fini ? 'var(--ko)' : bientot ? '#e0a526' : 'var(--t)';
+    el.className = 'chrono v-' + VCHRONO; el.hidden = VCHRONO === 'barre';
+    barre.classList.toggle('on', VCHRONO === 'barre');
+    [el, barre].forEach(x => { x.classList.toggle('bientot', bientot); x.classList.toggle('fin', fini); });
+    const restant = fini ? 'Temps écoulé' : `${mmss(r)} restantes`;
+    if (VCHRONO === 'pastille') el.innerHTML = `${svg}${fini ? 'Temps écoulé' : mmss(r)}<span class="sur">/ ${min} min</span>`;
+    const ring = `<div class="anneau grand"><svg viewBox="0 0 60 60"><circle class="fond" cx="30" cy="30" r="25" fill="none" stroke-width="5"/><circle class="plein" cx="30" cy="30" r="25" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${2 * Math.PI * 25}" stroke-dashoffset="${2 * Math.PI * 25 * (1 - f)}"/></svg><b>${mmss(ecoule)}</b></div>`;
+    if (VCHRONO === 'anneau') el.innerHTML = `${ring}<span class="total">sur ${min} min</span>`;
+    if (VCHRONO === 'anneau2') el.innerHTML = ring;
+    if (VCHRONO === 'camembert') el.innerHTML = `<div class="cam" style="background:conic-gradient(${coul} ${f * 360}deg, var(--card) 0)"></div><div class="lignes"><span>${Math.floor(ecoule / 60)} min ${String(ecoule % 60).padStart(2, '0')} s / ${min} min</span><small>${restant}</small></div>`;
+    if (VCHRONO === 'barre') { $('#cb-txt').textContent = restant; $('#cb-sur').textContent = `${mmss(ecoule)} / ${mmss(total)}`; $('#cb-rempli').style.width = (f * 100) + '%'; }
+    el.title = fini ? 'Temps écoulé' : `Temps écoulé : ${mmss(ecoule)} sur ${min} min (reste ${mmss(r)})`;
+    if (fini) { clearInterval(CHRONO); rendre(); }
+  };
+  tic(); CHRONO = setInterval(tic, 1000);
+  show(0); window.scrollTo(0, 0);
+}
+$('#pret-go').addEventListener('click', lancerChrono);
 
 /* ---------- espace enseignant ---------- */
 let DATA = JSON.parse($('#donnees').textContent);
@@ -1492,21 +1815,29 @@ const $ = s => document.querySelector(s), KEY = 'etudiant';
 const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function entrer(d) {
   $('#pseudo').value = d.pseudo; $('#promo').value = d.promo || ''; $('#nom').value = d.nom; $('#prenom').value = d.prenom;
-  $('#moi').textContent = d.pseudo; document.body.classList.remove('locked');
+  document.body.classList.remove('locked'); if (window.Compte) Compte.maj();
 }
 try { const d = JSON.parse(sessionStorage.getItem(KEY)); if (d && d.pseudo) entrer(d); } catch (e) {}
+document.querySelectorAll('#gate input').forEach(x => x.addEventListener('input', () => x.classList.remove('manque')));
 $('#gate-form').addEventListener('submit', e => {
   e.preventDefault();
   const d = { promo: $('#g-promo').value.trim(), pseudo: $('#g-pseudo').value.trim(), nom: $('#g-nom').value.trim(), prenom: $('#g-prenom').value.trim() };
-  const err = !d.pseudo || !d.nom || !d.prenom ? 'Remplis les trois champs.' :
+  const champs = [['g-promo', 'Code de la formation'], ['g-pseudo', 'Pseudo'], ['g-prenom', 'Prénom'], ['g-nom', 'Nom']];
+  const vides = champs.filter(([id]) => !document.getElementById(id).value.trim());
+  champs.forEach(([id]) => document.getElementById(id).classList.toggle('manque', vides.some(v => v[0] === id)));
+  const err = vides.length ? '' :
     d.pseudo.length < 3 ? 'Ton pseudo doit faire au moins 3 caractères.' :
     norm(d.pseudo).includes(norm(d.nom)) || norm(d.pseudo).includes(norm(d.prenom)) ? 'Choisis un pseudo qui ne contient ni ton nom ni ton prénom.' : '';
-  $('#g-err').hidden = !err; $('#g-err').textContent = err;
+  if (!vides.length && err) $('#g-pseudo').classList.add('manque');
+  $('#g-err').hidden = !err;
+  $('#g-err').innerHTML = err ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg><div>' + err + '</div>' : '';
+  if (vides.length) { document.getElementById(vides[0][0]).focus(); return; }
+  if (err) $('#g-pseudo').focus();
   if (err) return;
   sessionStorage.setItem(KEY, JSON.stringify(d)); entrer(d); window.scrollTo(0, 0);
 });
-$('#changer').addEventListener('click', e => { e.preventDefault(); sessionStorage.removeItem(KEY); document.body.classList.add('locked'); });
 }
 </script>
+<script src="../assets/compte.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
@@ -10,7 +11,7 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<div class="credit-top" style="max-width:1120px;margin:0 auto;padding:10px 24px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://github.com/shervinkarimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Shervin Karimi</a></div>
+<div class="credit-top" style="max-width:1120px;margin:0 auto;padding:10px 24px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://shervinkarimi.github.io/website/" title="Site de Shervin Karimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg>Shervin Karimi</a></div>
 <header class="bar"><a class="brand" href="./">&larr; Retour</a></header>
 <main style="max-width:560px">
   <h1>Espace enseignant</h1>
@@ -35,6 +36,7 @@
 <script>
 const $ = id => document.getElementById(id);
 function demo() {
+  try { const p = JSON.parse(localStorage.getItem('prof')); if (p && p.email) setTimeout(() => connecte(p)); } catch (e) {}
   $('login').hidden = false;
   $('login').addEventListener('submit', e => {
     e.preventDefault();
@@ -54,6 +56,7 @@ async function exporter(matiere) {
 }
 function connecte(user) {
   $('login').hidden = true; $('panneau').hidden = false; $('qui').textContent = user.email;
+  localStorage.setItem('prof', JSON.stringify({ email: user.email })); if (window.Compte) Compte.maj();
   $('liens').replaceChildren(...window.MATIERES.map(m => {
     const id = m.page.split('/').pop().replace('.html', '');
     const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center';
@@ -63,17 +66,18 @@ function connecte(user) {
     d.append(t, a, b); return d;
   }));
 }
-if (!window.SB) { demo(); $('sortir').addEventListener('click', () => location.reload()); }
+if (!window.SB) { demo(); $('sortir').addEventListener('click', () => { localStorage.removeItem('prof'); location.reload(); }); }
 else {
-  SB.auth.getSession().then(({ data }) => { if (data.session) connecte(data.session.user); else $('login').hidden = false; });
+  SB.auth.getSession().then(({ data }) => { if (data.session) connecte(data.session.user); else { localStorage.removeItem('prof'); if (window.Compte) Compte.maj(); $('login').hidden = false; } });
   $('login').addEventListener('submit', async e => {
     e.preventDefault();
     const { data, error } = await SB.auth.signInWithPassword({ email: $('email').value.trim(), password: $('mdp').value });
     $('info').hidden = !error; if (error) { $('info').textContent = 'Connexion refusée : vérifie ton e-mail et ton mot de passe.'; return; }
     connecte(data.user);
   });
-  $('sortir').addEventListener('click', async () => { await SB.auth.signOut(); location.reload(); });
+  $('sortir').addEventListener('click', async () => { localStorage.removeItem('prof'); await SB.auth.signOut(); location.reload(); });
 }
 </script>
+<script src="assets/compte.js"></script>
 </body>
 </html>

@@ -5,11 +5,12 @@ Site statique, prévu pour GitHub Pages.
 - `index.html` : accueil, une carte par matière (liste dans `matieres.js`).
 - `matieres/epp-sante.html` : la série DiD. L'étudiant saisit le code de la formation, son pseudo, son nom et son prénom avant de commencer.
 - `matieres/demo.html` : module démo (3 exercices), sans identification ni envoi.
+- `etudiant.html` : espace étudiant, pour s'identifier une fois pour tous les modules.
 - `enseignant.html` : connexion enseignant (active une fois Supabase branché).
 - `tableau.html` : tableau à projeter. Pseudos seulement par défaut, noms visibles sur demande côté enseignant.
 - `config.js` : URL et clé publique ("anon") Supabase. Vide = mode démonstration.
 
-Ajouter une matière : déposer sa page HTML dans `matieres/` et ajouter une ligne dans `matieres.js` (titre, notions, exercices, duree, icone, statut `ouvert` / `demo` / `bientot`, page).
+Ajouter une matière : déposer sa page HTML dans `matieres/` et ajouter une ligne dans `matieres.js` (titre, notions, exercices, duree, icone, statut `ouvert` / `demo` / `bientot`, categorie = texte de la pastille, page).
 
 En tête du JSON des exercices de chaque page, deux champs donnent les titres :
 
@@ -19,6 +20,14 @@ En tête du JSON des exercices de chaque page, deux champs donnent les titres :
 ```
 
 `module` est le grand titre affiché avec le picto (et le nom de l'onglet), `titre` le sous-titre. Si `module` manque, la page reprend l'ancien champ `sous_titre`.
+
+Autres champs utiles :
+
+- `"duree_minutes": 45` (en tête) : durée du chrono. À 0, les réponses enregistrées sont envoyées automatiquement.
+- `"lien_cours": "https://..."` (en tête) : lien du bouton « Voir le cours ». Vide = bouton grisé.
+- `"indice": "..."` (dans chaque exercice) : texte du bouton Indice. L'utiliser divise par deux les points de l'exercice.
+
+Chaque question vaut 1 point (un exercice de classement compte pour 1 point).
 
 ## Supabase
 

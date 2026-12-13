@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+<title>Espace étudiant · TD en ligne</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+label.f .req{color:var(--c);font-weight:700}
+label.f input.manque{border-color:#c0262d;background:#fff5f5}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:480px){.pair{grid-template-columns:1fr}}
+.alerte{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid #c0262d;border-radius:10px;background:#fdecec;color:#8a1419;font-size:14px;font-weight:500}
+.alerte[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="credit-top" style="max-width:1120px;margin:0 auto;padding:10px 24px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://shervinkarimi.github.io/website/" title="Site de Shervin Karimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg>Shervin Karimi</a></div>
+<header class="bar"><a class="brand" href="./">&larr; Retour</a></header>
+<main style="max-width:560px">
+  <h1>Espace étudiant</h1>
+  <form class="box" id="ident" novalidate hidden>
+    <label class="f"><span>Code de la formation <span class="req" aria-hidden="true">*</span></span><input type="text" id="g-promo" maxlength="30" autocomplete="off" required><span class="note" style="font-weight:400">Donné par l'enseignant.</span></label>
+    <label class="f"><span>Pseudo <span class="req" aria-hidden="true">*</span></span><input type="text" id="g-pseudo" maxlength="20" autocomplete="nickname" required></label>
+    <div class="pair">
+      <label class="f"><span>Prénom <span class="req" aria-hidden="true">*</span></span><input type="text" id="g-prenom" autocomplete="given-name" required></label>
+      <label class="f"><span>Nom <span class="req" aria-hidden="true">*</span></span><input type="text" id="g-nom" autocomplete="family-name" required></label>
+    </div>
+    <p class="msg" style="margin:0">Ton nom et ton prénom ne sont visibles que par ton enseignant. Ton pseudo peut être projeté en classe, par exemple pour afficher les meilleurs scores.</p>
+    <div id="g-err" class="alerte" role="alert" hidden></div>
+    <p class="note" style="margin:0"><span style="color:var(--c);font-weight:700">*</span> Champ obligatoire</p>
+    <button class="btn" type="submit">Se connecter</button>
+  </form>
+  <section id="deja" hidden style="display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px">
+    <p style="margin:0">Connecté·e en tant que <b id="qui"></b></p>
+    <a class="btn" href="./#modules">Choisir un module</a>
+    <button class="btn ghost" id="sortir">Se déconnecter</button>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id), KEY = 'etudiant';
+const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let d0 = null; try { d0 = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
+if (d0 && d0.pseudo) { $('deja').hidden = false; $('qui').textContent = d0.pseudo; } else $('ident').hidden = false;
+$('sortir').onclick = () => { sessionStorage.removeItem(KEY); location.reload(); };
+document.querySelectorAll('#ident input').forEach(x => x.addEventListener('input', () => x.classList.remove('manque')));
+$('ident').addEventListener('submit', e => {
+  e.preventDefault();
+  const d = { promo: $('g-promo').value.trim(), pseudo: $('g-pseudo').value.trim(), prenom: $('g-prenom').value.trim(), nom: $('g-nom').value.trim() };
+  const ids = ['g-promo', 'g-pseudo', 'g-prenom', 'g-nom'], vides = ids.filter(id => !$(id).value.trim());
+  ids.forEach(id => $(id).classList.toggle('manque', vides.includes(id)));
+  if (vides.length) { $('g-err').hidden = true; $(vides[0]).focus(); return; }
+  const err = d.pseudo.length < 3 ? 'Ton pseudo doit faire au moins 3 caractères.' :
+    norm(d.pseudo).includes(norm(d.nom)) || norm(d.pseudo).includes(norm(d.prenom)) ? 'Choisis un pseudo qui ne contient ni ton nom ni ton prénom.' : '';
+  $('g-err').hidden = !err; $('g-err').textContent = err;
+  if (err) { $('g-pseudo').classList.add('manque'); $('g-pseudo').focus(); return; }
+  sessionStorage.setItem(KEY, JSON.stringify(d));
+  location.href = './#modules';
+});
+</script>
+<script src="assets/compte.js"></script>
+</body>
+</html>

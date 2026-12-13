@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
@@ -9,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a49d);--line:light-dark(#ecd5cc,#3a2e29);--card:light-dark(#ffffff,#261d19);--t:light-dark(#0086a3,#1a9aa8);--c:light-dark(#b8124a,#e0457a);--ok:light-dark(#1b7a3a,#5cc47e);--ko:light-dark(#8a5a00,#f0b44c);--soft:light-dark(#fde6de,#33261f)}
+:root{color-scheme:light;--bg:light-dark(#fff4f0,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--mut:light-dark(#6b5f5a,#b3a49d);--line:light-dark(#ecd5cc,#3a2e29);--card:light-dark(#ffffff,#261d19);--t:light-dark(#0086a3,#1a9aa8);--c:light-dark(#b8124a,#e0457a);--ok:light-dark(#1b7a3a,#5cc47e);--ko:light-dark(#8a5a00,#f0b44c);--soft:light-dark(#fde6de,#33261f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
@@ -189,10 +190,29 @@ button.fait{background:var(--line);border-color:var(--line);color:var(--mut);opa
 #envoi.complet #env-warn button{background:var(--t);border-color:var(--t);color:#fff}
 #envoi.complet #env-warn button.ghost{background:transparent;color:var(--t);border-color:var(--t)}
 #resultat .note-big .status{color:#fff;opacity:.9}
+.top .status{flex-wrap:wrap;row-gap:10px}
+.pts-module{flex:none;line-height:1.2}
+@media (max-width:640px){.pts-module{font-size:14px;padding:4px 11px;border-width:1.5px}.pts-module.min-module{margin-left:0}}
+.regles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;width:100%;margin:0;padding:0;list-style:none}
+.regle{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#fff;color:var(--ink);font-size:14px;line-height:1.3}
+.regle svg{flex:none;width:30px;height:30px}
+.regle b{display:block;font-size:14.5px}
+.regle small{color:var(--mut);font-size:12.5px}
+.regle > span:not(.pill){flex:1}
+.regle{display:grid;grid-template-columns:auto 1fr;align-items:center;align-content:start}
+.regle .pill{order:-1;grid-column:1/-1;justify-self:start;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#fff}
+.pill.non{background:#c0262d}.pill.oui{background:var(--t)}
+.regle.non svg{color:#c0262d}.regle.oui svg{color:var(--t)}
+.back{color:var(--ink);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+#soustitre{flex:1 1 0;min-width:10ch}
+.btn-cours{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--t);color:var(--t);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+.btn-cours svg{width:18px;height:18px;flex:none}
+.btn-cours:hover{background:color-mix(in srgb,var(--t) 10%,transparent)}
+.btn-cours[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
-<div class="credit-top" style="max-width:920px;margin:0 auto;padding:10px 16px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://github.com/shervinkarimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Shervin Karimi</a></div>
+<div class="credit-top" style="max-width:920px;margin:0 auto;padding:10px 16px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://shervinkarimi.github.io/website/" title="Site de Shervin Karimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg>Shervin Karimi</a></div>
 <main>
 <a href="../" style="display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600;text-decoration:none">&larr; Retour</a>
 <div class="top">
@@ -208,10 +228,15 @@ button.fait{background:var(--line);border-color:var(--line);color:var(--mut);opa
 <section id="pret" class="carte-envoi pret">
   <h2 style="margin:0">Êtes-vous prêt·e ?</h2>
   <p id="pret-infos" style="margin:0"></p>
+  <ul class="regles" aria-label="Règles du module">
+    <li class="regle non"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V5"/><circle cx="12" cy="4" r="1"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/><path d="M10 16.5h4"/><path d="M3 21L21 3"/></svg><span><b>IA</b><small>Toute utilisation sera détectée.</small></span><span class="pill non">Interdit</span></li>
+    <li class="regle oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg><span><b>Notes de cours</b><small>Ensemble des diapositives et notes</small></span><span class="pill oui">Autorisé</span></li>
+    <li class="regle oui"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="4" rx="1"/><path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/></svg><span><b>Calculatrice</b><small>Calculatrice ou feuille Excel autorisée.</small></span><span class="pill oui">Autorisé</span></li>
+  </ul>
   <p class="note" style="margin:0">Le chrono démarre dès que vous cliquez. Vous pouvez naviguer entre les exercices et modifier vos réponses jusqu'à l'envoi.</p>
   <button id="pret-go">Je suis prêt·e, lancer le chrono</button>
 </section>
-<div class="nav-ligne"><nav id="nav" aria-label="Exercices"></nav><p id="chrono" class="chrono" aria-live="off"></p><div id="chrono-barre" class="chrono-barre"><div class="lib"><b id="cb-txt"></b><span id="cb-sur"></span></div><div class="piste"><div class="rempli" id="cb-rempli"></div></div></div></div>
+<div class="nav-ligne"><nav id="nav" aria-label="Exercices"></nav><a id="lien-cours" class="btn-cours" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Voir le cours</a><p id="chrono" class="chrono" aria-live="off"></p><div id="chrono-barre" class="chrono-barre"><div class="lib"><b id="cb-txt"></b><span id="cb-sur"></span></div><div class="piste"><div class="rempli" id="cb-rempli"></div></div></div></div>
 <div id="stage"></div>
 <section id="envoi" class="carte-envoi">
   <div><h2 style="margin:0 0 4px">Fin du module</h2>
@@ -242,6 +267,7 @@ button.fait{background:var(--line);border-color:var(--line);color:var(--mut);opa
 {
   "module": "Module démo",
   "duree_minutes": 10,
+  "lien_cours": "",
   "titre": "3 exercices de doubles différences",
   "exercices": [
     {
@@ -1361,6 +1387,9 @@ function initPret() {
   const N = EX.reduce((a, e) => a + (e.nq || 0), 0), min = +(DATA.duree_minutes || 0);
   $('#pret-infos').innerHTML = `<b>${EX.length} exercice${EX.length > 1 ? 's' : ''} · ${N} points${min ? ' · ' + min + ' min' : ''}</b>`;
   document.body.classList.add('attente');
+  const lc = $('#lien-cours'), url = (DATA.lien_cours || '').trim();
+  if (url) { lc.href = url; lc.removeAttribute('aria-disabled'); lc.title = 'Ouvre le cours dans un nouvel onglet (le chrono continue)'; lc.onclick = null; }
+  else { lc.removeAttribute('href'); lc.setAttribute('aria-disabled', 'true'); lc.title = 'Lien vers le cours bientôt disponible'; lc.onclick = e => e.preventDefault(); }
 }
 let VCHRONO = 'anneau2', DECAL = 0;
 function lancerChrono() {
@@ -1422,5 +1451,6 @@ if (errs.length) { $('#stage').innerHTML = `<div class="err"><b>Les exercices in
 else mount(DATA);
 }
 </script>
+<script src="../assets/compte.js"></script>
 </body>
 </html>
