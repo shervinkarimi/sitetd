@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exercices interactifs</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<title>Évaluation des politiques publiques en santé · TD en ligne</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -98,6 +100,10 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 #gate .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 #gate .msgp{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 body.locked #app{display:none}
+#gate label:focus-within{outline:none}
+#gate input{font-weight:400}
+#gate .promo{}
+#gate input:focus,#gate input:focus-visible{outline:none;border-color:var(--ink)}
 body:not(.locked) #gate{display:none}
 .moi a{color:var(--t)}
 .moi{font-size:14px;color:var(--mut)}.moi b{color:var(--ink)}
@@ -105,18 +111,20 @@ body:not(.locked) #gate{display:none}
 </head>
 <body class="locked">
 <main>
-<a class="back" href="../">&larr; Toutes les matières</a>
+<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><a class="back" href="../">&larr; Retour</a><a class="back" href="../enseignant.html" style="padding:8px 16px;border:1px solid var(--ink);border-radius:10px;display:inline-flex;align-items:center;gap:8px"><svg style="width:16px;height:16px;flex:none"   viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Espace enseignant</a></div>
 <section id="gate">
-  <p class="status">Avant de commencer</p>
-  <h1 id="gate-titre" style="font-size:32px">Qui es-tu ?</h1>
+  <p class="credit-gh" style="margin:0 0 6px;font-size:14px;font-weight:400"><a href="https://github.com/shervinkarimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Shervin Karimi</a></p>
+  <p class="status" style="font-weight:600;font-size:1.3rem;line-height:1.3;display:flex;align-items:center;gap:12px"><span style="flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--soft);color:var(--t)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:26px;height:26px"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></svg></span><span id="gate-module">Évaluation des politiques publiques en santé</span></p>
+  <h1 id="gate-titre" style="font-size:40px;margin-bottom:20px">Identification</h1>
   <form id="gate-form" novalidate>
-    <label>Pseudo<input type="text" id="g-pseudo" maxlength="20" autocomplete="nickname" required>
-      <span class="note" style="font-weight:400">C'est le seul nom affiché au tableau projeté en classe.</span></label>
+    <div class="promo"><label>Code de la formation<input type="text" id="g-promo" maxlength="30" autocomplete="off">
+      <span class="note" style="font-weight:400">Donné par l'enseignant.</span></label></div>
+    <label>Pseudo<input type="text" id="g-pseudo" maxlength="20" autocomplete="nickname" required></label>
     <div class="pair">
       <label>Nom<input type="text" id="g-nom" autocomplete="family-name" required></label>
       <label>Prénom<input type="text" id="g-prenom" autocomplete="given-name" required></label>
     </div>
-    <p class="msgp">Ton nom et ton prénom ne sont visibles que par ton enseignant. Ils ne sont jamais projetés.</p>
+    <p class="msgp" style="display:flex;gap:10px;align-items:flex-start"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--t)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;width:18px;height:18px;margin-top:2px"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path></svg><span style="flex:1">Ton nom et ton prénom ne sont visibles que par ton enseignant. Ton pseudo peut être projeté en classe, par exemple pour afficher les meilleurs scores.</span></p>
     <p id="g-err" class="ko" hidden></p>
     <button type="submit">Commencer la série</button>
   </form>
@@ -124,12 +132,12 @@ body:not(.locked) #gate{display:none}
 <div id="app">
 <div class="top">
   <div>
-    <p class="status credit">Application développée par S. Karimi</p>
-    <p class="status" id="soustitre"></p>
-    <h1 id="titre"></h1>
+    <p class="credit-gh" style="margin:0 0 6px;font-size:14px;font-weight:400"><a href="https://github.com/shervinkarimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Shervin Karimi</a></p>
+    <p class="status" style="margin:4px 0 0;font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.15;display:flex;align-items:center;gap:14px;color:var(--ink)"><span style="flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--soft);color:var(--t)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:30px;height:30px"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></svg></span><span id="soustitre"></span></p>
+    <h1 id="titre" style="font-size:1.3rem;font-weight:500;color:var(--mut);margin:10px 0 0"></h1>
   </div>
   <div class="who">
-    <input type="hidden" id="pseudo"><input type="hidden" id="nom"><input type="hidden" id="prenom">
+    <input type="hidden" id="promo"><input type="hidden" id="pseudo"><input type="hidden" id="nom"><input type="hidden" id="prenom">
     <p class="moi">Connecté·e en tant que <b id="moi"></b> · <a href="#" id="changer">changer</a></p>
   </div>
 </div>
@@ -157,8 +165,8 @@ body:not(.locked) #gate{display:none}
 </main>
 <script type="application/json" id="donnees">
 {
+  "module": "Évaluation des politiques publiques en santé",
   "titre": "Doubles différences (DiD) : série d'exercices",
-  "sous_titre": "Évaluation des politiques publiques en santé",
   "exercices": [
     {
       "type": "simulation",
@@ -783,7 +791,7 @@ const listFr = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et
 $('#mode').textContent = (SCRIPT_URL || window.SUPABASE_ACTIF) ? 'Vos réponses sont envoyées à votre enseignant.' : 'Mode démonstration : rien ne quitte la page.';
 function elapsed() { const n = Date.now(), s = Math.round((n - lastT) / 1000); lastT = n; return s; }
 function envoyer(d) {
-  const row = Object.assign({ session: SESSION, pseudo: $('#pseudo').value.trim(), nom: $('#nom').value.trim(), prenom: $('#prenom').value.trim() }, d);
+  const row = Object.assign({ session: SESSION, promo: $('#promo').value.trim(), pseudo: $('#pseudo').value.trim(), nom: $('#nom').value.trim(), prenom: $('#prenom').value.trim() }, d);
   if (d.type !== 'fin') {
     const tr = document.createElement('tr');
     [row.question, row.reponse, row.bonne, row.correct ? 1 : 0, row.temps].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
@@ -1397,9 +1405,10 @@ function valider(data) {
    ===================================================================== */
 function mount(data) {
   EX = []; cur = 0; $('#log').innerHTML = ''; $('#score').textContent = '';
-  document.title = strip(data.titre || 'Exercices interactifs');
+  document.title = strip(data.module || data.titre || 'Exercices') + ' · TD en ligne';
   $('#titre').innerHTML = data.titre || 'Exercices interactifs';
-  $('#soustitre').innerHTML = data.sous_titre || '';
+  $('#soustitre').innerHTML = data.module || data.sous_titre || '';
+  if ($('#gate-module')) $('#gate-module').innerHTML = data.module || data.sous_titre || '';
   data.exercices.forEach((d, i) => {
     const ex = { n: i + 1, id: 'ex' + (i + 1), tries: 0, first: null, done: false, d, init() {}, draw() {} };
     try {
@@ -1483,13 +1492,13 @@ else mount(DATA);
 const $ = s => document.querySelector(s), KEY = 'etudiant';
 const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function entrer(d) {
-  $('#pseudo').value = d.pseudo; $('#nom').value = d.nom; $('#prenom').value = d.prenom;
+  $('#pseudo').value = d.pseudo; $('#promo').value = d.promo || ''; $('#nom').value = d.nom; $('#prenom').value = d.prenom;
   $('#moi').textContent = d.pseudo; document.body.classList.remove('locked');
 }
 try { const d = JSON.parse(sessionStorage.getItem(KEY)); if (d && d.pseudo) entrer(d); } catch (e) {}
 $('#gate-form').addEventListener('submit', e => {
   e.preventDefault();
-  const d = { pseudo: $('#g-pseudo').value.trim(), nom: $('#g-nom').value.trim(), prenom: $('#g-prenom').value.trim() };
+  const d = { promo: $('#g-promo').value.trim(), pseudo: $('#g-pseudo').value.trim(), nom: $('#g-nom').value.trim(), prenom: $('#g-prenom').value.trim() };
   const err = !d.pseudo || !d.nom || !d.prenom ? 'Remplis les trois champs.' :
     d.pseudo.length < 3 ? 'Ton pseudo doit faire au moins 3 caractères.' :
     norm(d.pseudo).includes(norm(d.nom)) || norm(d.pseudo).includes(norm(d.prenom)) ? 'Choisis un pseudo qui ne contient ni ton nom ni ton prénom.' : '';

@@ -3,12 +3,22 @@
 Site statique, prévu pour GitHub Pages.
 
 - `index.html` : accueil, une carte par matière (liste dans `matieres.js`).
-- `matieres/epp-sante.html` : la série DiD. L'étudiant saisit pseudo, nom et prénom avant de commencer.
+- `matieres/epp-sante.html` : la série DiD. L'étudiant saisit le code de la formation, son pseudo, son nom et son prénom avant de commencer.
+- `matieres/demo.html` : module démo (3 exercices), sans identification ni envoi.
 - `enseignant.html` : connexion enseignant (active une fois Supabase branché).
 - `tableau.html` : tableau à projeter. Pseudos seulement par défaut, noms visibles sur demande côté enseignant.
 - `config.js` : URL et clé publique ("anon") Supabase. Vide = mode démonstration.
 
-Ajouter une matière : déposer sa page HTML dans `matieres/` et ajouter une ligne dans `matieres.js`.
+Ajouter une matière : déposer sa page HTML dans `matieres/` et ajouter une ligne dans `matieres.js` (titre, notions, exercices, duree, icone, statut `ouvert` / `demo` / `bientot`, page).
+
+En tête du JSON des exercices de chaque page, deux champs donnent les titres :
+
+```json
+"module": "Évaluation des politiques publiques en santé",
+"titre": "Doubles différences (DiD) : série d'exercices",
+```
+
+`module` est le grand titre affiché avec le picto (et le nom de l'onglet), `titre` le sous-titre. Si `module` manque, la page reprend l'ancien champ `sous_titre`.
 
 ## Supabase
 

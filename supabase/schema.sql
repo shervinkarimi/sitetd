@@ -45,3 +45,6 @@ create policy "enseignant supprime" on public.resultats
 do $$ begin
   alter publication supabase_realtime add table public.resultats;
 exception when duplicate_object then null; end $$;
+
+-- Ajout du 2026-12-13 : code de la formation saisi par l'étudiant.
+alter table public.resultats add column if not exists promo text;
