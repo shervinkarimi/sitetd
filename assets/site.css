@@ -22,3 +22,4 @@ form.box{display:flex;flex-direction:column;gap:16px;background:var(--card);bord
 label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
 label.f input{font:inherit;font-weight:400;padding:8px 12px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .msg{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+[hidden]{display:none!important}

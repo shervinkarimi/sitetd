@@ -9,29 +9,67 @@
 </head>
 <body>
 <header class="bar"><a class="brand" href="./">&larr; Retour aux matières</a></header>
-<main style="max-width:460px">
+<main style="max-width:560px">
   <p class="kicker">Réservé aux enseignants</p>
   <h1>Espace enseignant</h1>
-  <form class="box" id="login">
+  <form class="box" id="login" hidden>
     <label class="f">Adresse e-mail<input type="email" id="email" autocomplete="username" required></label>
     <label class="f">Mot de passe<input type="password" id="mdp" autocomplete="current-password" required></label>
     <button class="btn" type="submit">Se connecter</button>
     <p class="msg" id="info" hidden></p>
   </form>
-  <p class="note" style="margin-top:16px">Une fois connecté : ouvrir le tableau projeté, consulter et exporter les résultats nominatifs.</p>
+  <section class="box" id="panneau" hidden style="display:flex;flex-direction:column;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px">
+    <p style="margin:0">Connecté : <b id="qui"></b></p>
+    <div id="liens" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p class="note" style="margin:0">Le tableau affiche les résultats du jour. L'export contient les noms : ne le partage pas.</p>
+    <button class="btn ghost" id="sortir">Se déconnecter</button>
+  </section>
 </main>
 <script src="config.js"></script>
+<script src="matieres.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/prof.js"></script>
 <script>
-const cfg = window.SITE_CONFIG || {};
-document.getElementById('login').addEventListener('submit', e => {
-  e.preventDefault();
-  const info = document.getElementById('info'); info.hidden = false;
-  if (!cfg.SUPABASE_URL) {
-    info.innerHTML = 'Mode démonstration : la connexion sera active une fois Supabase branché. <a href="tableau.html">Voir le tableau de démonstration</a>';
-    return;
-  }
-  info.textContent = 'Connexion Supabase à brancher.';
-});
+const $ = id => document.getElementById(id);
+function demo() {
+  $('login').hidden = false;
+  $('login').addEventListener('submit', e => {
+    e.preventDefault(); $('info').hidden = false;
+    $('info').innerHTML = 'Mode démonstration : la clé Supabase n\'est pas encore renseignée. <a href="tableau.html">Voir le tableau de démonstration</a>';
+  });
+}
+async function exporter(matiere) {
+  const { data, error } = await SB.from('resultats').select('*').eq('matiere', matiere).order('created_at');
+  if (error) { alert('Export impossible : ' + error.message); return; }
+  const cols = ['created_at', 'session', 'pseudo', 'nom', 'prenom', 'type', 'question', 'reponse', 'bonne', 'correct', 'temps', 'score', 'total'];
+  const esc = v => v === null || v === undefined ? '' : '"' + String(v).replace(/"/g, '""') + '"';
+  const csv = '﻿' + cols.join(';') + '\n' + data.map(r => cols.map(c => esc(r[c])).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'resultats-' + matiere + '.csv'; a.click();
+}
+function connecte(user) {
+  $('login').hidden = true; $('panneau').hidden = false; $('qui').textContent = user.email;
+  $('liens').replaceChildren(...window.MATIERES.map(m => {
+    const id = m.page.split('/').pop().replace('.html', '');
+    const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+    const t = document.createElement('b'); t.style.flex = '1 1 100%'; t.textContent = m.titre;
+    const a = document.createElement('a'); a.className = 'btn'; a.href = 'tableau.html?matiere=' + encodeURIComponent(id); a.textContent = 'Ouvrir le tableau projeté';
+    const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = 'Exporter les résultats (CSV)'; b.onclick = () => exporter(id);
+    d.append(t, a, b); return d;
+  }));
+}
+if (!window.SB) demo();
+else {
+  SB.auth.getSession().then(({ data }) => { if (data.session) connecte(data.session.user); else $('login').hidden = false; });
+  $('login').addEventListener('submit', async e => {
+    e.preventDefault();
+    const { data, error } = await SB.auth.signInWithPassword({ email: $('email').value.trim(), password: $('mdp').value });
+    $('info').hidden = !error; if (error) { $('info').textContent = 'Connexion refusée : vérifie ton e-mail et ton mot de passe.'; return; }
+    connecte(data.user);
+  });
+  $('sortir').addEventListener('click', async () => { await SB.auth.signOut(); location.reload(); });
+}
 </script>
 </body>
 </html>

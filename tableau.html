@@ -46,6 +46,8 @@ main{max-width:1200px;display:flex;flex-direction:column;gap:24px;padding-top:24
   </div>
 </main>
 <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/prof.js"></script>
 <script>
 /* Données fictives : remplacées par les résultats Supabase en direct une fois la base branchée. */
 const DEMO = {
@@ -92,9 +94,59 @@ $('noms').addEventListener('click', () => {
   $('noms').setAttribute('aria-pressed', noms);
   $('noms').textContent = noms ? 'Masquer les noms' : 'Afficher les noms (enseignant)';
   $('alerte').hidden = !noms;
-  rendu(DEMO);
+  rendu(derniere);
 });
-rendu(DEMO);
+let derniere = DEMO;
+function vide() { return { connectes: 0, termines: 0, taux: 0, top: [], reussite: [] }; }
+function calcule(rows) {
+  const d = vide(), pseudos = new Map(), parEx = new Map(), premiers = new Set();
+  let ok = 0, n = 0;
+  for (const r of rows) {
+    if (!pseudos.has(r.pseudo)) pseudos.set(r.pseudo, { pseudo: r.pseudo, nom: r.prenom + ' ' + r.nom, debut: new Date(r.created_at), fin: null, score: null, total: null });
+    const p = pseudos.get(r.pseudo);
+    if (r.type === 'fin') {
+      const note = r.total ? r.score / r.total * 20 : 0;
+      if (p.score === null || note > p.score) { p.score = note; p.total = r.total; p.fin = new Date(r.created_at); }
+    } else {
+      n++; if (r.correct) ok++;
+      const m = String(r.question || '').match(/^Ex (\d+)/), ex = m ? +m[1] : 0, cle = r.pseudo + '|' + r.question;
+      if (ex && !premiers.has(cle)) {
+        premiers.add(cle);
+        const e = parEx.get(ex) || { ok: 0, n: 0 }; e.n++; if (r.correct) e.ok++; parEx.set(ex, e);
+      }
+    }
+  }
+  d.connectes = pseudos.size;
+  const finis = [...pseudos.values()].filter(p => p.fin);
+  d.termines = finis.length;
+  d.taux = n ? Math.round(ok / n * 100) : 0;
+  d.top = finis.sort((a, b) => b.score - a.score || (a.fin - a.debut) - (b.fin - b.debut)).slice(0, 3).map(p => ({
+    pseudo: p.pseudo, nom: p.nom, score: String(Math.round(p.score * 10) / 10).replace('.', ','), sur: 20, minutes: Math.max(1, Math.round((p.fin - p.debut) / 60000))
+  }));
+  const max = Math.max(0, ...parEx.keys());
+  d.reussite = Array.from({ length: max }, (_, i) => { const e = parEx.get(i + 1); return e ? Math.round(e.ok / e.n * 100) : 0; });
+  return d;
+}
+async function charge(matiere, session) {
+  const { data, error } = await SB.from('resultats').select('*').eq('matiere', matiere).eq('session', session).order('created_at').limit(10000);
+  if (error) { document.querySelector('.live').textContent = 'Erreur de lecture : ' + error.message; return; }
+  derniere = calcule(data); rendu(derniere);
+}
+const _rendu = rendu;
+rendu = d => {
+  _rendu(d);
+  if (!d.top.length) $('top').innerHTML = '<p class="note">Personne n\'a encore terminé la série.</p>';
+  $('k4').textContent = d.reussite.length ? $('k4').textContent : '–';
+};
+if (!window.SB) rendu(DEMO);
+else SB.auth.getSession().then(({ data }) => {
+  if (!data.session) { location.href = 'enseignant.html'; return; }
+  const q = new URLSearchParams(location.search), matiere = q.get('matiere') || 'epp-sante', session = q.get('session') || sessionDuJour();
+  document.querySelector('.live').textContent = '● En direct · ' + session;
+  charge(matiere, session);
+  SB.channel('resultats').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'resultats' }, () => charge(matiere, session)).subscribe();
+  setInterval(() => charge(matiere, session), 15000);
+});
 </script>
 </body>
 </html>

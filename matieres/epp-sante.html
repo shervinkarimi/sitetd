@@ -763,8 +763,11 @@ body:not(.locked) #gate{display:none}
   ]
 }
 </script>
+<script src="../config.js"></script>
+<script src="../assets/envoi.js"></script>
 <script>
 {
+const MATIERE = 'epp-sante';
 const SOURCE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML; // capturé avant toute modification, pour l'export
 const SCRIPT_URL = ''; // collez ici l'URL /exec de votre déploiement Apps Script
 const SESSION = 'Parcours ' + new Date().toLocaleDateString('fr-FR');
@@ -777,7 +780,7 @@ const sgn = v => (v > 1e-9 ? '+' : v < -1e-9 ? '−' : '') + num(Math.abs(v));
 const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
 const strip = s => String(s).replace(/<[^>]*>/g, '');
 const listFr = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1];
-$('#mode').textContent = SCRIPT_URL ? 'Vos réponses sont envoyées à votre enseignant.' : 'Mode démonstration : rien ne quitte la page.';
+$('#mode').textContent = (SCRIPT_URL || window.SUPABASE_ACTIF) ? 'Vos réponses sont envoyées à votre enseignant.' : 'Mode démonstration : rien ne quitte la page.';
 function elapsed() { const n = Date.now(), s = Math.round((n - lastT) / 1000); lastT = n; return s; }
 function envoyer(d) {
   const row = Object.assign({ session: SESSION, pseudo: $('#pseudo').value.trim(), nom: $('#nom').value.trim(), prenom: $('#prenom').value.trim() }, d);
@@ -786,6 +789,7 @@ function envoyer(d) {
     [row.question, row.reponse, row.bonne, row.correct ? 1 : 0, row.temps].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
     $('#log').appendChild(tr);
   }
+  window.envoiSupabase(row, MATIERE);
   if (!SCRIPT_URL) return;
   fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) }).catch(() => {});
 }
@@ -1441,7 +1445,7 @@ new ResizeObserver(() => { if (EX[cur]) try { EX[cur].draw(); } catch (e) {} }).
 
 $('#fin').addEventListener('click', () => {
   const sc = EX.filter(e => e.first === true).length, note = Math.round(sc / EX.length * 200) / 10, done = EX.filter(e => e.done).length;
-  $('#score').textContent = `Bonne réponse du premier coup : ${sc}/${EX.length} (${String(note).replace('.', ',')}/20). Exercices réussis au final : ${done}/${EX.length}.` + (SCRIPT_URL ? ' Envoyé.' : ' Démonstration : rien n\'a été envoyé.');
+  $('#score').textContent = `Bonne réponse du premier coup : ${sc}/${EX.length} (${String(note).replace('.', ',')}/20). Exercices réussis au final : ${done}/${EX.length}.` + ((SCRIPT_URL || window.SUPABASE_ACTIF) ? ' Envoyé.' : ' Démonstration : rien n\'a été envoyé.');
   envoyer({ type: 'fin', score: sc, total: EX.length, note });
 });
 

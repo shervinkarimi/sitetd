@@ -1,6 +1,6 @@
-/* Réglages du site. Laissez vide tant que Supabase n'est pas branché : le site tourne alors en mode démonstration.
-   N'utilisez ici que la clé publique "anon", jamais la clé "service_role". */
+/* Réglages du site. Clé vide = mode démonstration (rien n'est envoyé).
+   N'utilisez ici que la clé publique ("anon" ou "publishable"), jamais "service_role" ni "secret". */
 window.SITE_CONFIG = {
-  SUPABASE_URL: '',
+  SUPABASE_URL: 'https://vswiwtqmnfuttuinbvjl.supabase.co',
   SUPABASE_ANON_KEY: ''
 };
