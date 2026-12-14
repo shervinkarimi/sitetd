@@ -29,6 +29,8 @@ Autres champs utiles :
 
 Chaque question vaut 1 point (un exercice de classement compte pour 1 point).
 
+Sauvegarde : pendant un module, les réponses enregistrées, les indices utilisés et l'heure de départ du chrono sont gardés dans le navigateur (localStorage, clé `td:<page>:<pseudo>`). Après un rechargement ou une déconnexion, l'étudiant retrouve tout et le chrono continue. La sauvegarde est effacée à l'envoi. Elle ne suit pas l'étudiant s'il change d'appareil.
+
 ## Supabase
 
 1. Exécuter `supabase/schema.sql` une fois dans le SQL Editor.
