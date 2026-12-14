@@ -57,3 +57,9 @@ label.f input{font:inherit;font-weight:400;padding:8px 12px;min-height:44px;bord
 .hero{grid-template-columns:1fr;padding:20px}
 .etapes{flex-direction:row;flex-wrap:wrap}
 .etapes li{flex:1 1 220px}
+
+/* module terminé par l'étudiant connecté : carte d'origine décolorée + coche en haut à droite */
+.card.fini{position:relative}
+.card.fini > *:not(.coche-fini):not(.btn){opacity:.5;filter:grayscale(.6)}
+.coche-fini{position:absolute;top:16px;right:16px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--t);color:#fff;line-height:0}
+.coche-fini svg{display:block;width:18px;height:18px;margin:0}

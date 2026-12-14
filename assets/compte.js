@@ -47,8 +47,8 @@
         <li><a href="${BASE}enseignant.html">${I_PROF}Espace enseignant</a></li>
         <li><button type="button" class="sortir" data-out="prof">${I_OUT}Se déconnecter</button></li>`;
     } else if (etu && etu.pseudo) {
-      cls += ' on'; lib = esc(etu.pseudo);
-      menu = `<li class="entete"><b>${esc([etu.prenom, etu.nom].filter(Boolean).join(' '))}</b><small>${etu.promo ? 'Formation ' + esc(etu.promo) : 'Étudiant·e'}</small></li>
+      cls += ' on'; lib = esc(etu.prenom || etu.pseudo);
+      menu = `<li class="entete"><b>${esc([etu.prenom, etu.nom].filter(Boolean).join(' '))}</b><small>Pseudo ${esc(etu.pseudo)}${etu.promo ? ' · Formation ' + esc(etu.promo) : ''}</small></li>
         <li><button type="button" class="sortir" data-out="etu">${I_OUT}Se déconnecter</button></li>`;
     } else {
       lib = 'Espace';

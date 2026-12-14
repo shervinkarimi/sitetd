@@ -9,10 +9,10 @@
 <title>TD en ligne</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261214e">
 </head>
 <body>
-<div class="credit-top" style="max-width:1120px;margin:0 auto;padding:10px 24px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://shervinkarimi.github.io/website/" title="Site de Shervin Karimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg>Shervin Karimi</a></div>
+<div class="credit-top" style="max-width:1120px;margin:0 auto;padding:10px 24px 0;font-size:14px;font-weight:400;line-height:1"><span style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><a href="https://shervinkarimi.github.io/website/" target="_blank" rel="noopener" title="Site de Shervin Karimi (nouvel onglet)" aria-label="Site de Shervin Karimi (nouvel onglet)" style="display:inline-flex;color:inherit;padding:4px;margin:-4px;border-radius:50%"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg></a>Shervin Karimi</span></div>
 <header class="bar">
   <a class="brand" href="./"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--t)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"></path><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"></path></svg>TD en ligne</a>
 </header>
@@ -20,7 +20,7 @@
   <h1 class="titre-modules" id="modules">Modules</h1>
   <div class="grid" id="matieres"></div>
 </main>
-<script src="matieres.js"></script>
+<script src="matieres.js?v=20261214e"></script>
 <script>
 const ICONES = {
   sante: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/>',
@@ -37,20 +37,25 @@ function picto(nom) {
 }
 const box = document.getElementById('matieres');
 const ETIQ = { ouvert: 'Ouvert', demo: 'Démo', bientot: 'Bientôt disponible' };
+const PSEUDO = (() => { try { return JSON.parse(sessionStorage.getItem('etudiant')).pseudo || ''; } catch (e) { return ''; } })() || 'anonyme';
+const termine = page => { try { return JSON.parse(localStorage.getItem('td:' + page.split('/').pop().replace('.html', '') + ':' + PSEUDO + ':fini')); } catch (e) { return null; } };
+const COCHE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:18px;height:18px"><path d="M6 12.5l4 4 8-9"/></svg>';
 for (const m of window.MATIERES) {
   const st = m.statut || 'ouvert';
   const a = document.createElement('article'); a.className = 'card' + (st === 'ouvert' ? ' on' : '') + (st === 'bientot' ? ' off' : '') + (st === 'demo' ? ' demo' : '');
   const tg = document.createElement('span'); tg.className = 'tag ' + st; tg.textContent = (st === 'ouvert' && m.categorie) || ETIQ[st];
+  const fin = st !== 'bientot' && m.page ? termine(m.page) : null;
+  if (fin) { a.classList.add('fini'); const ck = document.createElement('span'); ck.className = 'coche-fini'; ck.title = 'Module terminé : ' + String(fin.pts).replace('.', ',') + ' / ' + fin.N + ' points'; ck.setAttribute('aria-label', ck.title); ck.innerHTML = COCHE; a.append(ck); }
   const tete = document.createElement('div'); tete.className = 'tete';
   const h = document.createElement('h2'); h.textContent = m.titre;
   tete.append(picto(m.icone), h);
   a.append(tg, tete);
   const p = document.createElement('p'); p.className = 'note'; p.style.margin = 0; p.textContent = m.notions || ''; a.append(p);
   const n = document.createElement('p'); n.style.cssText = 'margin:0;font-size:14px;font-weight:600'; n.textContent = m.exercices ? m.exercices + ' exercices' + (m.duree ? ' · ' + m.duree : '') : ''; a.append(n);
-  if (st !== 'bientot') { const b = document.createElement('a'); b.className = 'btn' + (st === 'demo' ? ' ghost' : ''); b.href = m.page; b.textContent = st === 'demo' ? 'Essayer' : 'Commencer'; a.append(b); } else a.append(document.createElement('div'));
+  if (st !== 'bientot') { const b = document.createElement('a'); b.className = 'btn' + (st === 'demo' ? ' ghost' : ''); b.href = m.page; b.textContent = fin ? 'Voir la correction' : st === 'demo' ? 'Essayer' : 'Commencer'; if (fin) { b.style.setProperty('opacity', '1', 'important'); b.style.setProperty('filter', 'none', 'important'); } a.append(b); } else a.append(document.createElement('div'));
   box.append(a);
 }
 </script>
-<script src="assets/compte.js"></script>
+<script src="assets/compte.js?v=20261214e"></script>
 </body>
 </html>

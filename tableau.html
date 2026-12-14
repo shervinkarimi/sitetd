@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <title>Tableau projeté · TD en ligne</title>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261214e">
 <style>
 main{max-width:1200px;display:flex;flex-direction:column;gap:24px;padding-top:24px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
@@ -28,7 +28,7 @@ main{max-width:1200px;display:flex;flex-direction:column;gap:24px;padding-top:24
 </style>
 </head>
 <body>
-<div class="credit-top" style="max-width:1200px;margin:0 auto;padding:10px 24px 0;font-size:14px;font-weight:400;line-height:1"><a href="https://shervinkarimi.github.io/website/" title="Site de Shervin Karimi" style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg>Shervin Karimi</a></div>
+<div class="credit-top" style="max-width:1200px;margin:0 auto;padding:10px 24px 0;font-size:14px;font-weight:400;line-height:1"><span style="display:inline-flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;min-height:32px"><a href="https://shervinkarimi.github.io/website/" target="_blank" rel="noopener" title="Site de Shervin Karimi (nouvel onglet)" aria-label="Site de Shervin Karimi (nouvel onglet)" style="display:inline-flex;color:inherit;padding:4px;margin:-4px;border-radius:50%"><svg width="18" height="18" style="width:18px;height:18px;flex:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg></a>Shervin Karimi</span></div>
 <header class="bar" style="max-width:1200px">
   <div><div class="live">● Démonstration · données fictives</div><div style="font-weight:800;font-size:24px">Doubles différences (DiD) : série d'exercices</div></div>
   <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
@@ -49,9 +49,9 @@ main{max-width:1200px;display:flex;flex-direction:column;gap:24px;padding-top:24
     <section class="panel"><h2>Réussite par exercice</h2><div id="bars"></div></section>
   </div>
 </main>
-<script src="config.js"></script>
+<script src="config.js?v=20261214e"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/prof.js"></script>
+<script src="assets/prof.js?v=20261214e"></script>
 <script>
 /* Données fictives : remplacées par les résultats Supabase en direct une fois la base branchée. */
 const DEMO = {
@@ -152,6 +152,6 @@ else SB.auth.getSession().then(({ data }) => {
   setInterval(() => charge(matiere, session), 15000);
 });
 </script>
-<script src="assets/compte.js"></script>
+<script src="assets/compte.js?v=20261214e"></script>
 </body>
 </html>
