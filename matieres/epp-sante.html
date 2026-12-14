@@ -225,6 +225,38 @@ body:not(.locked) #gate{display:none}
 .btn-cours svg{width:18px;height:18px;flex:none}
 .btn-cours:hover{background:color-mix(in srgb,var(--t) 10%,transparent)}
 .btn-cours[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+/* fin de module : fond, bilan, bulles estompées */
+body.rendu{background:#eef5f7}
+body.rendu .pts-module{opacity:.35}
+.bilan{display:flex;flex-wrap:wrap;gap:8px;margin:0}.bilan[hidden]{display:none}
+.bulles-col{display:flex;flex-direction:column;gap:8px;align-self:center;margin-left:6px}
+.bulles-ligne{display:flex;gap:10px;align-items:center}
+.bulles-ligne .pts-module{margin-left:0}
+.bilan span{display:inline-block;text-align:center;box-sizing:border-box;padding:5px 15px;border-radius:999px;background:var(--t);border:2px solid var(--t);color:#fff;font-size:18px;font-weight:700;white-space:nowrap;line-height:1.2}
+.bilan .b-temps{background:var(--c);border-color:var(--c);color:#fff}
+.bilan small{font-size:inherit;font-weight:700}
+@media (max-width:640px){.bilan span{font-size:14px;padding:4px 11px;border-width:1.5px}}
+#resultat{margin:18px 0 18px}
+/* bulles d'exercice : bleu = en cours, cerclé = répondu */
+nav button{border:2px dashed color-mix(in srgb,var(--mut) 55%,transparent);color:var(--mut)}
+nav button.tried{border:2px solid var(--t);color:var(--t);background:var(--card)}
+nav button.done{background:var(--card);border:3px solid var(--t);color:var(--t)}
+nav button.cur,nav button.cur.done,nav button.cur.tried{background:var(--t);border:3px solid var(--t);color:#fff}
+
+.btn-pdf{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--c)!important;border:2px solid var(--c)}
+.btn-pdf svg{width:18px;height:18px;flex:none}
+.btn-pdf:hover{background:#fdecec}
+#impr-entete{display:none}
+body.impression .ex{display:block}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .credit-top,.back,a[href="../"],.nav-ligne,#envoi,#pret,.btn-pdf,.foot,#stage button,.compte,[class*="compte"],.indice .ind-tete,.indice .ind-conf{display:none!important}
+  #impr-entete{display:block;font-size:13px;color:var(--mut);margin:0 0 8px}
+  .ex{display:block!important;border:none;padding:0;margin-top:18px;break-before:page}
+  #resultat{break-inside:avoid}
+  main{max-width:none;padding:0}
+}
 </style>
 </head>
 <body class="locked">
@@ -251,7 +283,7 @@ body:not(.locked) #gate{display:none}
 <div id="app">
 <div class="top">
   <div>
-    <p class="status" style="margin:4px 0 0;font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.15;display:flex;align-items:center;gap:14px;color:var(--ink)"><span style="flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--soft);color:var(--t)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:30px;height:30px"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></svg></span><span id="soustitre"></span><span class="pts-module" id="pts-module"></span><span class="pts-module min-module" id="min-module" hidden></span></p>
+    <p class="status" style="margin:4px 0 0;font-weight:800;font-size:clamp(30px,5vw,44px);line-height:1.15;display:flex;align-items:center;gap:14px;color:var(--ink)"><span style="flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:var(--soft);color:var(--t)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:30px;height:30px"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/><path d="M3.2 12h4.3l1.5-3 3 6 1.5-3h7.3"/></svg></span><span id="soustitre"></span><span class="bulles-col"><span class="bulles-ligne"><span class="pts-module" id="pts-module"></span><span class="pts-module min-module" id="min-module" hidden></span></span><span id="bilan" class="bilan" hidden></span></span></p>
     <h1 id="titre" style="font-size:1.3rem;font-weight:500;color:var(--mut);margin:10px 0 0"></h1>
   </div>
   <div class="who" hidden>
@@ -270,6 +302,7 @@ body:not(.locked) #gate{display:none}
   <p class="note" style="margin:0">Le chrono démarre dès que vous cliquez. Vous pouvez naviguer entre les exercices et modifier vos réponses jusqu'à l'envoi.</p>
   <button id="pret-go">Je suis prêt·e, lancer le chrono</button>
 </section>
+<section id="resultat" class="carte-envoi" hidden></section>
 <div class="nav-ligne"><nav id="nav" aria-label="Exercices"></nav><a id="lien-cours" class="btn-cours" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg>Voir le cours</a><p id="chrono" class="chrono" aria-live="off"></p><div id="chrono-barre" class="chrono-barre"><div class="lib"><b id="cb-txt"></b><span id="cb-sur"></span></div><div class="piste"><div class="rempli" id="cb-rempli"></div></div></div></div>
 <div id="stage"></div>
 <section id="envoi" class="carte-envoi">
@@ -278,7 +311,6 @@ body:not(.locked) #gate{display:none}
   <button id="env-go">Envoyer toutes mes réponses du module</button>
   <div id="env-warn" class="ind-conf" hidden><p id="env-warn-txt"></p><div class="row"><button id="env-force">Envoyer quand même</button><button class="ghost" id="env-annule">Continuer à répondre</button></div></div>
 </section>
-<section id="resultat" class="carte-envoi" hidden></section>
 <section style="margin-top:22px" hidden>
   <div class="row"><button id="fin">Terminer et envoyer mon score</button><span id="score" class="status"></span></div>
   <details>
@@ -1725,13 +1757,32 @@ function rendre() {
     : taux >= 0.5 ? ['👍', 'Bon travail, tu es sur la bonne voie.']
     : ['💪', 'Ne lâche rien ! Relis les corrections, tu vas progresser.'];
   $('#resultat').innerHTML = `<p class="kicker" style="margin:0">Résultat</p><div class="bravo"><span class="bravo-emo" aria-hidden="true">${emo}</span><span>${mot}</span></div><div class="note-big"><b>${fr(pts)}</b><span style="font-size:22px;font-weight:700">/ ${N} points</span><span class="status">soit ${fr(sur20)} / 20</span></div>
-    <div class="scroll" style="width:100%"><table class="res"><thead><tr><th>Exercice</th><th>Questions</th><th>Points</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div>`;
+    <div class="scroll" style="width:100%"><table class="res"><thead><tr><th>Exercice</th><th>Questions</th><th>Points</th></tr></thead><tbody>${lignes.join('')}</tbody></table></div><button type="button" id="btn-pdf" class="btn-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Télécharger ma correction (PDF)</button>`;
+  $('#btn-pdf').onclick = imprimerCorrection;
   $('#resultat').hidden = false; renderNav();
+  { const sec = DEBUT === null ? 0 : Math.max(0, Math.round((Date.now() - DEBUT) / 1000) + (typeof DECAL === 'number' ? DECAL : 0)), mx = (+(DATA.duree_minutes || 0)) * 60, t = mx ? Math.min(sec, mx) : sec;
+    $('#bilan').innerHTML = `<span class="b-note" title="${fr(pts)} / ${N} points, soit ${fr(sur20)} / 20">${fr(pts)} point${pts > 1 ? 's' : ''}</span><span class="b-temps" title="Temps : ${Math.floor(t / 60)} min ${String(t % 60).padStart(2, '0')} s">${Math.max(1, Math.round(t / 60))} min</span>`;
+    $('#bilan').hidden = false; document.body.classList.add('rendu');
+    [['b-note', 'pts-module'], ['b-temps', 'min-module']].forEach(([a, b]) => { const x = $('#bilan .' + a), y = document.getElementById(b); if (x && y && !y.hidden) x.style.minWidth = y.offsetWidth + 'px'; }); }
   effacerSauvegarde();
   REPONSES.forEach(r => envoyer({ question: `Ex ${r.ex.n} · ${r.q}`, reponse: r.rep, bonne: r.bonne, correct: r.ok, temps: elapsed() }));
   envoyer({ type: 'fin', score: pts, total: N, note: Math.round(sur20 * 10) / 10 });
-  $('#resultat').scrollIntoView({ behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+/* ---------- correction en PDF (impression du navigateur) ---------- */
+function imprimerCorrection() {
+  let et = {}; try { et = JSON.parse(sessionStorage.getItem('etudiant')) || {}; } catch (e) {}
+  const v = id => ((document.getElementById(id) || {}).value || '').trim();
+  const qui = [v('prenom') || et.prenom, v('nom') || et.nom].filter(Boolean).join(' ');
+  const ps = v('pseudo') || et.pseudo || '';
+  let h = document.getElementById('impr-entete');
+  if (!h) { h = document.createElement('div'); h.id = 'impr-entete'; document.querySelector('main').prepend(h); }
+  h.textContent = ['Correction', qui, ps ? `(${ps})` : '', '·', new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })].filter(Boolean).join(' ');
+  document.body.classList.add('impression');
+  EX.forEach(e => { try { e.draw(); } catch (x) {} });
+  setTimeout(() => window.print(), 150);
+}
+window.addEventListener('afterprint', () => { if (document.body.classList.contains('impression')) { document.body.classList.remove('impression'); show(cur); } });
 $('#env-go').addEventListener('click', () => {
   const N = EX.reduce((a, e) => a + e.nq, 0), reste = N - REPONSES.size;
   $('#env-warn-txt').textContent = reste > 0
@@ -1788,7 +1839,7 @@ $('#pret-go').addEventListener('click', () => lancerChrono());
 
 /* ---------- sauvegarde locale : réponses, indices et départ du chrono ---------- */
 let DEBUT = null;
-const cleSauvegarde = () => 'td:' + location.pathname.split('/').pop().replace('.html', '') + ':' + ((document.getElementById('pseudo') || {}).value || 'anonyme');
+const cleSauvegarde = () => 'td:' + location.pathname.split('/').pop().replace('.html', '') + ':' + ((document.getElementById('pseudo') || {}).value || (() => { try { return JSON.parse(sessionStorage.getItem('etudiant')).pseudo; } catch (e) { return ''; } })() || 'anonyme');
 const listeFb = () => EX.flatMap(e => $$('.fb', e.el));
 function sauver() {
   if (RENDU || DEBUT === null) return;
